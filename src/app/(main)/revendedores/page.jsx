@@ -72,6 +72,7 @@ const comparativo = [
   ['Fotos en galería', '6', '12', 'Sin límite'],
   ['Música de fondo', '—', 'Sí', 'Sí'],
   ['Mapa', 'Enlace', 'En la página', 'Varias sedes'],
+  ['Recorrido guiado por la invitación', '—', 'Sí', 'Sí'],
   ['Confirmaciones', 'Por WhatsApp', 'Lista automática', 'Pase por invitado'],
   ['Dirección web', 'Subdominio', 'Subdominio', 'Dominio propio'],
   ['Cambios incluidos', '1', '2', '3'],
