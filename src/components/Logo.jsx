@@ -1,29 +1,28 @@
+import Image from 'next/image'
 import clsx from 'clsx'
 
 import { site } from '@/config/site'
+import logo from '@/images/landing/logo.png'
 
-export function Logomark(props) {
+export function Logo({ className, withTagline = true, ...props }) {
   return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" {...props}>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M20 40C8.954 40 0 31.046 0 20S8.954 0 20 0s20 8.954 20 20-8.954 20-20 20ZM4 20c0 7.264 5.163 13.321 12.02 14.704C17.642 35.03 19 33.657 19 32V8c0-1.657-1.357-3.031-2.98-2.704C9.162 6.68 4 12.736 4 20Z"
+    <div className={clsx('flex items-center gap-2', className)} {...props}>
+      <Image
+        src={logo}
+        alt=""
+        className="h-10 w-10 rounded-sm object-contain"
+        unoptimized
       />
-    </svg>
-  )
-}
-
-export function Logo({ className, ...props }) {
-  return (
-    <div
-      className={clsx(
-        'font-display text-xl tracking-[0.14em] uppercase sm:text-2xl',
-        className,
-      )}
-      {...props}
-    >
-      {site.brand}
+      <span className="flex flex-col gap-0.5 font-body">
+        <span className="text-base leading-none tracking-[0.02em] text-on-surface">
+          {site.brand}
+        </span>
+        {withTagline && (
+          <span className="text-xs leading-4 text-on-surface-variant">
+            {site.lema}
+          </span>
+        )}
+      </span>
     </div>
   )
 }

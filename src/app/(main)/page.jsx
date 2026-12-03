@@ -1,6 +1,7 @@
 import { CallToAction } from '@/components/CallToAction'
 import { Conditions } from '@/components/Conditions'
 import { CustomDesign } from '@/components/CustomDesign'
+import { Examples } from '@/components/Examples'
 import { Extras } from '@/components/Extras'
 import { Faqs } from '@/components/Faqs'
 import { Hero } from '@/components/Hero'
@@ -12,6 +13,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Examples />
       <Pricing />
       <SecondaryFeatures />
       <Extras />

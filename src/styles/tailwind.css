@@ -63,6 +63,42 @@
   --color-cream-soft: #f0eae1;
   --color-cream-muted: #c4bcb0;
 
+  /* Sombra de Colores (rediseño de Stitch): papel cálido, tinta grafito y
+     acentos prismáticos que solo aparecen como halos, filetes y etiquetas. */
+  --color-surface: #fff8f3;
+  --color-surface-low: #faf2ec;
+  --color-on-surface: #1e1b18;
+  --color-on-surface-variant: #48464a;
+  --color-outline-variant: #cac5ca;
+  --color-primary: #242326;
+  --color-primary-container: #3a383c;
+  --color-violet: #724d9d;
+  --color-violet-container: #d0a7ff;
+  --color-on-violet-container: #3e1f66;
+  --color-berry: #4c002b;
+  --color-prism-cyan: #006687;
+  --color-prism-cyan-container: #c1e8ff;
+  --color-on-prism-cyan-container: #001e2b;
+  --color-prism-amber: #954a05;
+  --color-prism-amber-container: #ffdcc7;
+  --color-on-prism-amber-container: #311300;
+  --color-prism-green: #1f6d13;
+  --color-prism-green-container: #a4f78d;
+  --color-on-prism-green-container: #012200;
+  --color-prism-sun: #6d5e00;
+  --color-prism-sun-container: #fde355;
+  --color-on-prism-sun-container: #211b00;
+  --color-brand-violet: #8c66b8;
+  --color-brand-magenta: #e84a98;
+  --color-brand-cyan: #4ab8e8;
+  --color-brand-amber: #ec8e4a;
+  --color-brand-green: #78c864;
+  --color-brand-sun: #f2d84b;
+
+  --font-serif: 'Playfair', Georgia, serif;
+  --font-body: 'Alata', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+
   --font-sans: 'Karla', 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;

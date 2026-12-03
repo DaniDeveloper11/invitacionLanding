@@ -6,7 +6,7 @@ import {
   DisclosurePanel,
 } from '@headlessui/react'
 
-import { Container } from '@/components/Container'
+import { SectionHeading } from '@/components/SectionHeading'
 import { site } from '@/config/site'
 
 const faqs = [
@@ -48,7 +48,7 @@ function PlusIcon(props) {
       <path
         d="M12 5v14M5 12h14"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
     </svg>
@@ -60,55 +60,50 @@ export function Faqs() {
     <section
       id="preguntas"
       aria-labelledby="preguntas-title"
-      className="py-20 sm:py-28"
+      className="relative overflow-hidden border-t border-outline-variant/60 font-body"
     >
-      <Container>
-        <div className="lg:flex lg:gap-20">
-          <div className="lg:w-80 lg:flex-none">
-            <p className="text-xs font-bold tracking-[0.26em] text-gold-dark uppercase">
-              Preguntas
-            </p>
-            <h2
-              id="preguntas-title"
-              className="mt-4 font-display text-4xl leading-[1.06] font-medium tracking-tight text-ink sm:text-5xl"
-            >
-              Lo que casi siempre me preguntan
-            </h2>
-            <p className="mt-5 text-base leading-relaxed text-ink-soft">
-              Si quiere preguntar algo más,{' '}
-              <a
-                href={site.whatsapp}
-                className="text-wine underline underline-offset-4 hover:text-wine-dark"
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 right-0 h-80 w-80 rounded-full bg-linear-to-bl from-brand-violet/15 via-brand-magenta/10 to-transparent blur-3xl"
+      />
+      <div className="relative mx-auto max-w-4xl px-6 py-16">
+        <SectionHeading
+          id="preguntas-title"
+          eyebrow="07 / Preguntas"
+          title="Preguntas frecuentes"
+        />
+        <ul role="list" className="border-t border-outline-variant">
+          {faqs.map((faq, index) => (
+            <li key={faq.question}>
+              <Disclosure
+                as="div"
+                defaultOpen={index === 0}
+                className="border-b border-outline-variant px-4 py-5 transition-colors data-open:rounded-xl data-open:bg-white/80"
               >
-                escríbame por WhatsApp
-              </a>
-              .
-            </p>
-          </div>
-          <ul
-            role="list"
-            className="mt-12 flex-auto divide-y divide-rule border-t border-rule lg:mt-0"
+                <DisclosureButton className="group flex min-h-11 w-full items-center justify-between gap-4 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-violet">
+                  <h3 className="text-[1.1875rem] leading-7 text-on-surface">
+                    {faq.question}
+                  </h3>
+                  <PlusIcon className="h-[22px] w-[22px] flex-none text-violet transition-transform group-data-open:rotate-45" />
+                </DisclosureButton>
+                <DisclosurePanel className="mt-3 max-w-prose pr-8 text-base leading-[1.65rem] text-on-surface-variant">
+                  {faq.answer}
+                </DisclosurePanel>
+              </Disclosure>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-sm text-on-surface-variant">
+          ¿Tiene otra pregunta?{' '}
+          <a
+            href={site.whatsapp}
+            className="text-violet underline underline-offset-4 hover:text-on-violet-container"
           >
-            {faqs.map((faq) => (
-              <li key={faq.question}>
-                <Disclosure as="div" className="py-6">
-                  <DisclosureButton className="group flex w-full items-start justify-between gap-6 text-left">
-                    <h3 className="text-xl/8 font-medium text-ink">
-                      {faq.question}
-                    </h3>
-                    <span className="mt-1 font-display text-2xl leading-none text-gold transition-colors group-data-open:text-wine">
-                      <PlusIcon className="h-6 w-6 transition-transform group-data-open:rotate-45" />
-                    </span>
-                  </DisclosureButton>
-                  <DisclosurePanel className="mt-4 max-w-2xl pr-8 text-base leading-relaxed text-ink-soft">
-                    {faq.answer}
-                  </DisclosurePanel>
-                </Disclosure>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Container>
+            Escríbame por WhatsApp
+          </a>
+          .
+        </p>
+      </div>
     </section>
   )
 }

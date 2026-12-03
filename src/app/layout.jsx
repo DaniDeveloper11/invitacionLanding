@@ -11,6 +11,9 @@ const FUENTES =
   '?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500' +
   '&family=Great+Vibes' +
   '&family=Karla:wght@400;500;700' +
+  '&family=Alata' +
+  '&family=Playfair:ital,opsz,wght@0,5..1200,400..700;1,5..1200,400..700' +
+  '&family=Spline+Sans+Mono:wght@400;500' +
   '&display=swap'
 
 const titulo = `Invitaciones digitales a la medida para bodas y XV | ${site.ciudad}`
@@ -50,7 +53,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={clsx('bg-cream antialiased')}>
+    <html lang="es" className={clsx('bg-surface antialiased')}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

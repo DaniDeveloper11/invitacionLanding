@@ -1,5 +1,6 @@
 'use client'
 
+import { Fragment } from 'react'
 import Link from 'next/link'
 import {
   Popover,
@@ -10,9 +11,9 @@ import {
 import { AnimatePresence, motion } from 'framer-motion'
 
 import { Button } from '@/components/Button'
-import { Container } from '@/components/Container'
 import { Logo } from '@/components/Logo'
-import { NavLinks } from '@/components/NavLinks'
+import { PrismBar, Wrap } from '@/components/SectionHeading'
+import { navegacion } from '@/config/navegacion'
 import { site } from '@/config/site'
 
 function MenuIcon(props) {
@@ -45,7 +46,7 @@ function MobileNavLink(props) {
   return (
     <PopoverButton
       as={Link}
-      className="block text-base/7 text-ink-soft"
+      className="block font-body text-base/7 text-on-surface-variant"
       {...props}
     />
   )
@@ -53,100 +54,112 @@ function MobileNavLink(props) {
 
 export function Header() {
   return (
-    <header>
-      <nav>
-        <Container className="relative z-50 flex justify-between border-b border-rule py-7">
-          <div className="relative z-10 flex items-center gap-16">
-            <Link href="/" aria-label="Inicio">
-              <Logo />
-            </Link>
-            <div className="hidden lg:flex lg:gap-10">
-              <NavLinks />
-            </div>
-          </div>
-          <div className="flex items-center gap-6">
-            <Popover className="lg:hidden">
-              {({ open }) => (
-                <>
-                  <PopoverButton
-                    className="relative z-10 -m-2 inline-flex items-center stroke-ink p-2 hover:bg-rule/40 hover:stroke-ink-soft focus:not-data-focus:outline-hidden active:stroke-ink"
-                    aria-label="Toggle site navigation"
-                  >
-                    {({ open }) =>
-                      open ? (
-                        <ChevronUpIcon className="h-6 w-6" />
-                      ) : (
-                        <MenuIcon className="h-6 w-6" />
-                      )
-                    }
-                  </PopoverButton>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <>
-                        <PopoverBackdrop
-                          static
-                          as={motion.div}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          className="fixed inset-0 z-0 bg-ink/30 backdrop-blur-sm"
-                        />
-                        <PopoverPanel
-                          static
-                          as={motion.div}
-                          initial={{ opacity: 0, y: -32 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{
-                            opacity: 0,
-                            y: -32,
-                            transition: { duration: 0.2 },
-                          }}
-                          className="absolute inset-x-0 top-0 z-0 origin-top border-b border-rule bg-cream px-6 pt-32 pb-8 shadow-2xl shadow-ink/20"
-                        >
-                          <div className="space-y-4">
-                            <MobileNavLink href="/#paquetes">
-                              Paquetes
-                            </MobileNavLink>
-                            <MobileNavLink href="/#secciones">
-                              Secciones
-                            </MobileNavLink>
-                            <MobileNavLink href="/#como-funciona">
-                              Cómo funciona
-                            </MobileNavLink>
-                            <MobileNavLink href="/#preguntas">
-                              Preguntas
-                            </MobileNavLink>
-                          </div>
-                          <div className="mt-8 flex flex-col gap-4">
-                            <Button
-                              href={site.ejemplo}
-                              variant="outline"
-                              color="ink"
-                            >
-                              Ver un ejemplo
-                            </Button>
-                            <Button href={site.whatsapp} color="wine">
-                              Pedir mi propuesta
-                            </Button>
-                          </div>
-                        </PopoverPanel>
-                      </>
-                    )}
-                  </AnimatePresence>
-                </>
+    <header className="relative z-50 border-b border-outline-variant/60 bg-surface font-body">
+      <PrismBar />
+      <Wrap className="flex items-center justify-between gap-6 py-4">
+        <Link
+          href="/"
+          aria-label="Inicio"
+          className="relative z-10 rounded-md focus-visible:outline-2 focus-visible:outline-violet"
+        >
+          <Logo />
+        </Link>
+
+        <nav
+          aria-label="Navegación principal"
+          className="hidden items-center gap-5 lg:flex"
+        >
+          {navegacion.map(([label, href], index) => (
+            <Fragment key={href}>
+              {index > 0 && (
+                <span aria-hidden="true" className="text-outline-variant">
+                  ·
+                </span>
               )}
-            </Popover>
-            <div className="flex items-center gap-6 max-lg:hidden">
-              <Button href={site.ejemplo} variant="outline" color="ink">
-                Ver un ejemplo
-              </Button>
-              <Button href={site.whatsapp} color="wine">
-                Pedir mi propuesta
-              </Button>
-            </div>
-          </div>
-        </Container>
-      </nav>
+              <Link
+                href={href}
+                className="text-sm text-on-surface-variant transition-colors hover:text-violet"
+              >
+                {label}
+              </Link>
+            </Fragment>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 max-lg:hidden">
+          <Button href="/#ejemplos" variant="pill" color="outline">
+            Ver ejemplos
+          </Button>
+          <Button href={site.whatsapp} variant="pill">
+            Cotizar por WhatsApp
+          </Button>
+        </div>
+
+        <Popover className="lg:hidden">
+          {({ open }) => (
+            <>
+              <PopoverButton
+                className="relative z-10 -m-2 inline-flex items-center rounded-md stroke-on-surface p-2 hover:bg-surface-low focus:not-data-focus:outline-hidden"
+                aria-label="Abrir el menú"
+              >
+                {({ open }) =>
+                  open ? (
+                    <ChevronUpIcon className="h-6 w-6" />
+                  ) : (
+                    <MenuIcon className="h-6 w-6" />
+                  )
+                }
+              </PopoverButton>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <>
+                    <PopoverBackdrop
+                      static
+                      as={motion.div}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="fixed inset-0 z-0 bg-primary/30 backdrop-blur-sm"
+                    />
+                    <PopoverPanel
+                      static
+                      as={motion.div}
+                      initial={{ opacity: 0, y: -32 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{
+                        opacity: 0,
+                        y: -32,
+                        transition: { duration: 0.2 },
+                      }}
+                      className="absolute inset-x-0 top-0 z-0 origin-top rounded-b-2xl border-b border-outline-variant bg-surface px-6 pt-28 pb-8 shadow-[0_24px_48px_-16px_rgba(140,102,184,0.3)]"
+                    >
+                      <div className="space-y-4">
+                        {navegacion.map(([label, href]) => (
+                          <MobileNavLink key={href} href={href}>
+                            {label}
+                          </MobileNavLink>
+                        ))}
+                      </div>
+                      <div className="mt-8 flex flex-col gap-3">
+                        <Button
+                          href="/#ejemplos"
+                          variant="pill"
+                          color="outline"
+                        >
+                          Ver ejemplos
+                        </Button>
+                        <Button href={site.whatsapp} variant="pill">
+                          Cotizar por WhatsApp
+                        </Button>
+                      </div>
+                    </PopoverPanel>
+                  </>
+                )}
+              </AnimatePresence>
+            </>
+          )}
+        </Popover>
+      </Wrap>
     </header>
   )
 }
