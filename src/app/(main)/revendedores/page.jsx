@@ -1,8 +1,12 @@
 import clsx from 'clsx'
 
 import { Button } from '@/components/Button'
-import { Container } from '@/components/Container'
-import { PhoneFrame } from '@/components/PhoneFrame'
+import {
+  Eyebrow,
+  PrismBar,
+  SectionHeading,
+  Wrap,
+} from '@/components/SectionHeading'
 import { StudioDemo } from '@/components/StudioDemo'
 import { ogBase, site } from '@/config/site'
 
@@ -30,6 +34,9 @@ const paquetes = [
     paga: '$900',
     vende: '$1,600',
     gana: '$700',
+    margen: '44%',
+    accent: 'text-prism-cyan',
+    bar: 'h-1 bg-brand-cyan/70',
   },
   {
     name: 'Completa',
@@ -37,6 +44,9 @@ const paquetes = [
     paga: '$2,200',
     vende: '$3,800',
     gana: '$1,600',
+    margen: '42%',
+    accent: 'text-violet',
+    bar: 'h-1.5 bg-linear-to-r from-brand-violet via-brand-magenta to-brand-amber',
     destacada: true,
   },
   {
@@ -44,6 +54,9 @@ const paquetes = [
     paga: '$3,360',
     vende: '$6,000',
     gana: '$2,640',
+    margen: '44%',
+    accent: 'text-prism-amber',
+    bar: 'h-1 bg-brand-amber/80',
   },
 ]
 
@@ -150,6 +163,36 @@ const material = [
   'La canción, si lleva música',
 ]
 
+// Círculo del número de cada paso, en el orden de los tonos de la portada.
+const circulos = [
+  'bg-prism-cyan-container border-prism-cyan/30 text-on-prism-cyan-container',
+  'bg-violet-container border-violet/30 text-on-violet-container',
+  'bg-prism-amber-container border-prism-amber/30 text-on-prism-amber-container',
+  'bg-prism-green-container border-prism-green/30 text-on-prism-green-container',
+]
+
+const puntos = [
+  'bg-brand-violet',
+  'bg-brand-cyan',
+  'bg-brand-magenta',
+  'bg-brand-amber',
+  'bg-brand-green',
+  'bg-brand-sun',
+]
+
+// Fondo y color de la etiqueta de cada condición.
+const tonosCondicion = [
+  ['bg-prism-green-container/35 border-prism-green/20', 'text-prism-green'],
+  ['bg-prism-cyan-container/35 border-prism-cyan/20', 'text-prism-cyan'],
+  ['bg-prism-amber-container/35 border-prism-amber/20', 'text-prism-amber'],
+  ['bg-violet-container/30 border-violet/20', 'text-violet'],
+]
+
+const tonosArgumento = [
+  'bg-prism-cyan-container/35 border-prism-cyan/20',
+  'bg-violet-container/30 border-violet/20',
+]
+
 function DownloadIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
@@ -164,397 +207,482 @@ function DownloadIcon(props) {
   )
 }
 
-function SectionTitle({ kicker, children, className }) {
+function CheckIcon(props) {
   return (
-    <div className={className}>
-      <p className="text-xs font-bold tracking-[0.26em] text-gold-dark uppercase">
-        {kicker}
-      </p>
-      <h2 className="mt-4 font-display text-4xl leading-[1.05] font-medium tracking-tight text-ink sm:text-5xl">
-        {children}
-      </h2>
-    </div>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  )
+}
+
+function Seccion({ id, className, children }) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={clsx(
+        'border-t border-outline-variant/60 font-body',
+        className,
+      )}
+    >
+      <Wrap className="py-16">{children}</Wrap>
+    </section>
+  )
+}
+
+function Paquete({ paquete }) {
+  return (
+    <article
+      className={clsx(
+        'flex flex-col overflow-hidden rounded-2xl bg-white',
+        paquete.destacada
+          ? 'order-first border border-violet/50 shadow-[0_24px_56px_-12px_rgba(140,102,184,0.34)] lg:order-0'
+          : 'border border-outline-variant',
+      )}
+    >
+      <div aria-hidden="true" className={clsx('w-full', paquete.bar)} />
+      <div className="flex flex-col gap-4 p-6">
+        <header className="flex items-center justify-between gap-2">
+          <h3 className="font-serif text-[1.75rem] leading-[2.125rem] font-medium text-on-surface">
+            {paquete.name}
+          </h3>
+          {paquete.label && (
+            <span className="rounded-full bg-violet-container px-2.5 py-1 text-xs tracking-[0.04em] text-on-violet-container">
+              {paquete.label}
+            </span>
+          )}
+        </header>
+        <dl className="divide-y divide-outline-variant/60 border-y border-outline-variant/60">
+          <div className="flex items-baseline justify-between py-2.5">
+            <dt className="text-sm text-on-surface-variant">Usted paga</dt>
+            <dd className="font-mono text-lg text-on-surface tabular-nums">
+              {paquete.paga}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between py-2.5">
+            <dt className="text-sm text-on-surface-variant">Vende en</dt>
+            <dd className="font-mono text-lg text-on-surface tabular-nums">
+              {paquete.vende}
+            </dd>
+          </div>
+        </dl>
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <p
+              className={clsx(
+                'font-mono text-[0.8125rem] font-medium tracking-[0.06em] uppercase',
+                paquete.accent,
+              )}
+            >
+              Usted gana
+            </p>
+            <p className="font-serif text-[2.75rem] leading-none font-semibold text-on-surface tabular-nums">
+              {paquete.gana}
+            </p>
+          </div>
+          <span
+            className={clsx(
+              'rounded-full border border-current/25 px-2.5 py-1 font-mono text-xs font-medium tabular-nums',
+              paquete.accent,
+            )}
+          >
+            {paquete.margen} de margen
+          </span>
+        </div>
+      </div>
+    </article>
   )
 }
 
 export default function Revendedores() {
   return (
     <>
-      <section className="overflow-hidden py-20 sm:py-24">
-        <Container>
-          <div className="lg:grid lg:grid-cols-12 lg:gap-x-12">
-            <div className="lg:col-span-7 xl:col-span-6">
-              <div className="flex items-center gap-4">
-                <span aria-hidden="true" className="h-px w-14 bg-gold" />
-                <p className="text-xs font-bold tracking-[0.26em] text-gold-dark uppercase">
-                  Programa de revendedores · Foto estudios
-                </p>
-              </div>
-              <h1 className="mt-6 max-w-4xl font-display text-5xl leading-[1.04] font-medium tracking-tight text-pretty text-ink sm:text-6xl lg:text-[4.5rem]">
-                Usted la vende. Yo la hago. Se queda con{' '}
-                <span className="text-wine italic">hasta el 44% de margen</span>
-                .
-              </h1>
-              <p className="mt-7 max-w-2xl text-lg leading-relaxed text-ink-soft">
-                Cada invitación se diseña desde cero para ese evento: sus
-                colores, su tipografía, su concepto. No uso plantillas. Sale sin
-                mi marca — el pie de página puede llevar la de su estudio.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-4">
-                <Button href={site.whatsappEstudios} color="wine">
-                  Pedir precios de estudio
-                </Button>
-                <Button
-                  href={site.folleto}
-                  variant="outline"
-                  color="ink"
-                  download
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <DownloadIcon className="h-5 w-5 flex-none" />
-                  <span className="ml-2.5">Descargar folleto (PDF)</span>
-                </Button>
-              </div>
-              <p className="mt-10 max-w-lg border-t border-rule pt-6 text-sm leading-relaxed text-ink-muted lg:mt-12">
-                Así la ve su cliente: con el nombre de su estudio en la portada
-                y en la firma. La mía no aparece en ningún lado.
-              </p>
-            </div>
-
-            <div className="relative mt-14 lg:col-span-5 lg:mt-0 xl:col-span-6">
-              <div className="-mx-4 h-[520px] mask-[linear-gradient(to_bottom,white_88%,transparent)] px-9 sm:mx-0 lg:h-[560px] lg:px-0">
-                <PhoneFrame className="mx-auto max-w-[340px]">
-                  <StudioDemo />
-                </PhoneFrame>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <SectionTitle kicker="Precios">
-            Lo que usted paga
-            <br />y lo que gana
-          </SectionTitle>
-          {/* En celular la tabla se vuelve tres tarjetas apiladas. */}
-          <ul role="list" className="mt-10 space-y-6 md:hidden">
-            {paquetes.map((paquete) => (
-              <li
-                key={paquete.name}
-                className={clsx(
-                  'p-6',
-                  paquete.destacada
-                    ? 'border border-wine bg-paper'
-                    : 'border border-rule',
-                )}
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="text-xs font-bold tracking-[0.22em] text-ink-muted uppercase">
-                    {paquete.name}
-                  </h3>
-                  {paquete.label && (
-                    <span className="bg-wine px-2 py-1 text-[0.625rem] font-bold tracking-[0.14em] text-cream uppercase">
-                      {paquete.label}
-                    </span>
-                  )}
-                </div>
-                <dl className="mt-5 divide-y divide-rule-soft">
-                  <div className="flex items-baseline justify-between py-2">
-                    <dt className="text-sm text-ink-muted">Usted paga</dt>
-                    <dd className="font-display text-2xl text-ink-soft">
-                      {paquete.paga}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between py-2">
-                    <dt className="text-sm text-ink-muted">Vende en</dt>
-                    <dd className="font-display text-2xl text-ink-soft">
-                      {paquete.vende}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between py-2">
-                    <dt className="text-sm font-bold tracking-wide text-gold-dark uppercase">
-                      Gana
-                    </dt>
-                    <dd className="font-display text-4xl text-wine">
-                      {paquete.gana}
-                    </dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-xl border-collapse text-left">
-              <thead>
-                <tr className="border-b border-rule">
-                  <th className="pb-3 text-xs font-normal tracking-[0.16em] text-ink-muted uppercase">
-                    Paquete
-                  </th>
-                  <th className="pb-3 text-right text-xs font-normal tracking-[0.16em] text-ink-muted uppercase">
-                    Usted paga
-                  </th>
-                  <th className="pb-3 text-right text-xs font-normal tracking-[0.16em] text-ink-muted uppercase">
-                    Vende en
-                  </th>
-                  <th className="pb-3 text-right text-xs font-bold tracking-[0.16em] text-gold-dark uppercase">
-                    Gana
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paquetes.map((paquete) => (
-                  <tr
-                    key={paquete.name}
-                    className={clsx(
-                      'border-b border-rule',
-                      paquete.destacada && 'bg-paper',
-                    )}
-                  >
-                    <td className="py-5 text-xl text-ink">
-                      <span className="flex flex-wrap items-baseline gap-3">
-                        {paquete.name}
-                        {paquete.label && (
-                          <span className="bg-wine px-2 py-1 text-[0.625rem] font-bold tracking-[0.14em] text-cream uppercase">
-                            {paquete.label}
-                          </span>
-                        )}
-                      </span>
-                    </td>
-                    <td className="py-5 text-right font-display text-3xl text-ink-soft">
-                      {paquete.paga}
-                    </td>
-                    <td className="py-5 text-right font-display text-3xl text-ink-soft">
-                      {paquete.vende}
-                    </td>
-                    <td
-                      className={clsx(
-                        'py-5 text-right font-display text-wine',
-                        paquete.destacada ? 'text-4xl' : 'text-3xl',
-                      )}
-                    >
-                      {paquete.gana}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-6 max-w-2xl text-sm text-ink-muted">
-            Pesos mexicanos, IVA incluido. El precio de venta lo decide usted;
-            el sugerido es sólo referencia.
-          </p>
-        </Container>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <p className="text-xs font-bold tracking-[0.26em] text-gold-dark uppercase">
-            Cómo funciona
-          </p>
-          <ol className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10">
-            {pasos.map((paso, index) => (
-              <li key={paso.name}>
-                <div
-                  className={clsx(
-                    'font-display text-6xl leading-none',
-                    index === pasos.length - 1 ? 'text-wine' : 'text-numeral',
-                  )}
-                >
-                  {String(index + 1).padStart(2, '0')}
-                </div>
-                <h3 className="mt-4 text-xl font-bold text-ink">{paso.name}</h3>
-                <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
-                  {paso.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <SectionTitle kicker="Qué incluye cada una">
-            El comparativo completo
-          </SectionTitle>
-          <div className="mt-10 overflow-x-auto">
-            <table className="w-full min-w-xl border-collapse text-left">
-              <thead>
-                <tr className="border-b border-rule">
-                  <th className="pb-3" />
-                  {['Sencilla', 'Completa', 'Premium'].map((name) => (
-                    <th
-                      key={name}
-                      className="pb-3 text-center text-xs font-normal tracking-[0.16em] text-ink-muted uppercase"
-                    >
-                      {name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {comparativo.map(([fila, ...valores]) => (
-                  <tr key={fila} className="border-b border-rule-soft">
-                    <td className="py-3 text-[0.9375rem] text-ink-soft">
-                      {fila}
-                    </td>
-                    {valores.map((valor, index) => (
-                      <td
-                        key={index}
-                        className="py-3 text-center text-[0.9375rem] text-ink"
-                      >
-                        {valor}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-6 max-w-3xl text-sm text-ink-muted">
-            Las tres incluyen cuenta regresiva, galería, dress code, ubicación,
-            vista previa al compartir en WhatsApp y diseño pensado para el
-            celular.
-          </p>
-        </Container>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <SectionTitle kicker="Extras">
-            Los que más se venden, una vez que el cliente ya dijo sí
-          </SectionTitle>
-          <ul
-            role="list"
-            className="mt-10 grid grid-cols-1 gap-x-16 lg:grid-cols-2"
-          >
-            {extras.map(([nombre, paga, vende]) => (
-              <li
-                key={nombre}
-                className="flex items-baseline justify-between gap-6 border-b border-rule py-4"
-              >
-                <span className="text-[1.0625rem] text-ink">{nombre}</span>
-                <span className="flex-none text-sm text-ink-muted">
-                  {paga} <span className="px-1">→</span>{' '}
-                  <span className="font-display text-xl text-wine">
-                    {vende}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <SectionTitle kicker="Cómo venderla">Los argumentos</SectionTitle>
-          <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20">
-            {argumentos.map((bloque) => (
-              <div key={bloque.publico}>
-                <p className="text-[0.6875rem] font-bold tracking-[0.2em] text-gold-dark uppercase">
-                  {bloque.publico}
-                </p>
-                <ul role="list" className="mt-5 space-y-5">
-                  {bloque.puntos.map(([titulo, texto]) => (
-                    <li
-                      key={titulo}
-                      className="border-b border-rule-soft pb-5 text-[0.9375rem] leading-relaxed text-ink-soft"
-                    >
-                      <strong className="font-bold text-ink">{titulo}</strong>{' '}
-                      {texto}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 border border-wine p-8 sm:p-10">
-            <h3 className="font-display text-3xl font-medium text-wine">
-              El cierre más fácil
-            </h3>
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink-soft">
-              Métala en el paquete de fotografía como cortesía, con el costo ya
-              absorbido en el precio total. El cliente siente que ganó algo y
-              usted no negocia el extra por separado.
+      <section className="relative overflow-hidden font-body">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-linear-to-br from-brand-cyan/20 via-brand-violet/15 to-transparent blur-3xl"
+        />
+        <Wrap className="relative grid grid-cols-1 items-center gap-12 py-16 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-6 lg:col-span-7">
+            <Eyebrow>Programa de revendedores · Foto estudios</Eyebrow>
+            <h1 className="font-serif text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.015em] text-balance text-on-surface md:text-[3.5rem]">
+              Usted la vende. Yo la hago. Se queda con{' '}
+              <em className="font-normal text-violet italic">
+                hasta el 44% de margen
+              </em>
+              .
+            </h1>
+            <p className="max-w-xl text-[1.0625rem] leading-[1.7rem] text-pretty text-on-surface-variant">
+              Cada invitación se diseña desde cero para ese evento: sus colores,
+              su tipografía, su concepto. No uso plantillas. Sale sin mi marca;
+              el pie de página puede llevar la de su estudio.
             </p>
-          </div>
-        </Container>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Container>
-          <div className="grid grid-cols-1 gap-12 border-t border-rule pt-10 lg:grid-cols-2 lg:gap-20">
-            <div>
-              <p className="text-xs font-bold tracking-[0.26em] text-gold-dark uppercase">
-                Condiciones
-              </p>
-              <dl className="mt-6 space-y-5">
-                {condiciones.map(([nombre, texto]) => (
-                  <div key={nombre}>
-                    <dt className="text-[0.6875rem] font-bold tracking-[0.2em] text-ink uppercase">
-                      {nombre}
-                    </dt>
-                    <dd className="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
-                      {texto}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-violet/25 bg-violet-container/35 px-4 py-1.5">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-brand-magenta"
+              />
+              <span className="font-mono text-[0.8125rem] font-medium text-on-surface tabular-nums">
+                Desde $900 · Con su marca · Sin plantillas
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-bold tracking-[0.26em] text-gold-dark uppercase">
-                Para cada invitación necesito
-              </p>
-              <ul role="list" className="mt-6">
-                {material.map((item) => (
-                  <li
-                    key={item}
-                    className="border-b border-rule-soft py-3 text-[0.9375rem] text-ink-soft"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      <section className="bg-wine py-20 sm:py-24">
-        <Container>
-          <div className="lg:flex lg:items-center lg:justify-between lg:gap-16">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-5xl leading-none font-medium text-cream sm:text-6xl">
-                ¿Cuántas bodas cubre al año?
-              </h2>
-              <p className="mt-6 text-lg leading-relaxed text-cream-soft">
-                Dígame el número y le paso la lista de precios de estudio, las
-                condiciones de marca y los tiempos de entrega.
-              </p>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-4 lg:mt-0 lg:flex-none">
-              <Button href={site.whatsappEstudios} color="cream">
-                Escribir por WhatsApp
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Button
+                href={site.whatsappEstudios}
+                variant="pill"
+                className="min-h-12 px-7 text-[0.9375rem]"
+              >
+                Pedir precios de estudio
               </Button>
               <Button
                 href={site.folleto}
-                variant="outline"
-                color="cream"
+                variant="pill"
+                color="outline"
+                className="min-h-12 px-7 text-[0.9375rem]"
                 download
                 target="_blank"
                 rel="noopener"
               >
                 <DownloadIcon className="h-5 w-5 flex-none" />
-                <span className="ml-2.5">Descargar folleto</span>
+                Descargar folleto (PDF)
               </Button>
             </div>
+            <p className="max-w-lg border-t border-outline-variant/70 pt-5 text-sm leading-[1.4rem] text-on-surface-variant">
+              Así la ve su cliente: con el nombre de su estudio en la portada y
+              en la firma. La mía no aparece en ningún lado.
+            </p>
           </div>
-        </Container>
+          <div className="lg:col-span-5">
+            <StudioDemo />
+          </div>
+        </Wrap>
+      </section>
+
+      <Seccion id="precios">
+        <SectionHeading
+          id="precios-title"
+          eyebrow="01 / Precios"
+          title="Lo que usted paga y lo que gana"
+        >
+          Pesos mexicanos, IVA incluido. El precio de venta lo decide usted; el
+          sugerido es sólo referencia.
+        </SectionHeading>
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+          {paquetes.map((paquete) => (
+            <Paquete key={paquete.name} paquete={paquete} />
+          ))}
+        </div>
+      </Seccion>
+
+      <Seccion id="proceso">
+        <SectionHeading
+          id="proceso-title"
+          eyebrow="02 / Proceso"
+          title="Cómo funciona"
+        />
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-8 top-8 hidden h-0.5 bg-linear-to-r from-brand-cyan via-brand-magenta to-brand-green opacity-60 lg:block"
+          />
+          <ol className="relative grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {pasos.map((paso, index) => (
+              <li key={paso.name} className="flex flex-col gap-2.5">
+                <span
+                  className={clsx(
+                    'inline-flex h-16 w-16 items-center justify-center rounded-full border font-serif text-[1.875rem] italic tabular-nums',
+                    circulos[index],
+                  )}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="text-xl text-on-surface">{paso.name}</h3>
+                <p className="text-sm leading-[1.4rem] text-on-surface-variant">
+                  {paso.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Seccion>
+
+      <Seccion id="comparativo" className="bg-surface-low/75">
+        <SectionHeading
+          id="comparativo-title"
+          eyebrow="03 / Qué incluye cada una"
+          title="El comparativo completo"
+        >
+          Las tres incluyen cuenta regresiva, galería, dress code, ubicación,
+          vista previa al compartir en WhatsApp y diseño pensado para el
+          celular.
+        </SectionHeading>
+        <div className="relative overflow-x-auto rounded-2xl border border-outline-variant bg-white">
+          <table className="w-full min-w-xl border-collapse text-left">
+            <thead>
+              <tr className="border-b border-outline-variant">
+                <th className="px-5 py-4">
+                  <span className="sr-only">Característica</span>
+                </th>
+                {paquetes.map((paquete) => (
+                  <th
+                    key={paquete.name}
+                    className={clsx(
+                      'px-4 py-4 text-center font-serif text-xl font-medium text-on-surface',
+                      paquete.destacada && 'bg-violet-container/25',
+                    )}
+                  >
+                    {paquete.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {comparativo.map(([fila, ...valores]) => (
+                <tr
+                  key={fila}
+                  className="border-b border-outline-variant/50 last:border-b-0"
+                >
+                  <th
+                    scope="row"
+                    className="px-5 py-3 text-sm font-normal text-on-surface-variant"
+                  >
+                    {fila}
+                  </th>
+                  {valores.map((valor, index) => (
+                    <td
+                      key={index}
+                      className={clsx(
+                        'px-4 py-3 text-center text-sm text-on-surface',
+                        paquetes[index].destacada && 'bg-violet-container/25',
+                      )}
+                    >
+                      {valor === 'Sí' ? (
+                        <>
+                          <CheckIcon
+                            className={clsx(
+                              'mx-auto h-[18px] w-[18px]',
+                              paquetes[index].accent,
+                            )}
+                          />
+                          <span className="sr-only">Sí</span>
+                        </>
+                      ) : valor === '—' ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="text-outline-variant"
+                          >
+                            —
+                          </span>
+                          <span className="sr-only">No</span>
+                        </>
+                      ) : (
+                        valor
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Seccion>
+
+      <Seccion id="extras">
+        <SectionHeading
+          id="extras-title"
+          eyebrow="04 / Extras"
+          title="Los que más se venden, una vez que el cliente ya dijo sí"
+        >
+          A la izquierda lo que usted paga; a la derecha, el precio sugerido de
+          venta.
+        </SectionHeading>
+        <ul role="list" className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
+          {extras.map(([nombre, paga, vende], index) => (
+            <li
+              key={nombre}
+              className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-outline-variant/70 py-4"
+            >
+              <span className="flex items-center gap-2.5 text-[1.0625rem] leading-7 text-on-surface">
+                <span
+                  aria-hidden="true"
+                  className={clsx(
+                    'h-2 w-2 flex-none rounded-full',
+                    puntos[index % puntos.length],
+                  )}
+                />
+                {nombre}
+              </span>
+              <span className="ml-auto flex-none text-right font-mono text-sm text-on-surface-variant tabular-nums">
+                {paga}
+                <span aria-hidden="true" className="px-1.5">
+                  →
+                </span>
+                <span className="sr-only"> se vende en </span>
+                <span className="text-base font-medium text-violet">
+                  {vende}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Seccion>
+
+      <Seccion id="argumentos">
+        <SectionHeading
+          id="argumentos-title"
+          eyebrow="05 / Cómo venderla"
+          title="Los argumentos"
+        />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {argumentos.map((bloque, index) => (
+            <div
+              key={bloque.publico}
+              className={clsx('rounded-2xl border p-6', tonosArgumento[index])}
+            >
+              <h3 className="font-mono text-[0.8125rem] font-medium tracking-[0.06em] text-on-surface uppercase">
+                {bloque.publico}
+              </h3>
+              <ul role="list" className="mt-4 flex flex-col gap-4">
+                {bloque.puntos.map(([titulo, texto]) => (
+                  <li
+                    key={titulo}
+                    className="text-sm leading-[1.4rem] text-on-surface-variant"
+                  >
+                    <strong className="block text-base font-normal text-on-surface">
+                      {titulo}
+                    </strong>
+                    {texto}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-violet/40 bg-white p-8 shadow-[0_24px_56px_-16px_rgba(140,102,184,0.3)] sm:p-10">
+          <PrismBar className="absolute inset-x-0 top-0" />
+          <h3 className="font-serif text-[1.75rem] leading-[2.125rem] font-semibold text-on-surface">
+            El cierre{' '}
+            <em className="font-normal text-violet italic">más fácil</em>
+          </h3>
+          <p className="mt-3 max-w-3xl text-[1.0625rem] leading-[1.7rem] text-on-surface-variant">
+            Métala en el paquete de fotografía como cortesía, con el costo ya
+            absorbido en el precio total. El cliente siente que ganó algo y
+            usted no negocia el extra por separado.
+          </p>
+        </div>
+      </Seccion>
+
+      <Seccion id="condiciones">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2
+              id="condiciones-title"
+              className="mb-6 font-mono text-[0.8125rem] leading-[1.125rem] font-medium tracking-[0.12em] text-violet uppercase"
+            >
+              06 / Condiciones
+            </h2>
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {condiciones.map(([nombre, texto], index) => (
+                <div
+                  key={nombre}
+                  className={clsx(
+                    'flex flex-col gap-1.5 rounded-2xl border p-5',
+                    tonosCondicion[index][0],
+                  )}
+                >
+                  <dt
+                    className={clsx(
+                      'font-mono text-[0.8125rem] font-medium tracking-[0.06em] uppercase',
+                      tonosCondicion[index][1],
+                    )}
+                  >
+                    {nombre}
+                  </dt>
+                  <dd className="text-sm leading-[1.3rem] text-balance text-on-surface-variant">
+                    {texto}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="mb-6 font-mono text-[0.8125rem] leading-[1.125rem] font-medium tracking-[0.12em] text-violet uppercase">
+              Para cada invitación necesito
+            </p>
+            <ul
+              role="list"
+              className="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-white p-6"
+            >
+              {material.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm leading-[1.3rem] text-on-surface"
+                >
+                  <CheckIcon className="mt-0.5 h-[18px] w-[18px] flex-none text-violet" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Seccion>
+
+      <section id="contacto" className="font-body">
+        <Wrap className="pb-12">
+          <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-center shadow-[0_24px_60px_-16px_rgba(140,102,184,0.35)]">
+            <PrismBar className="absolute inset-x-0 top-0" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <div className="h-96 w-96 max-w-full rounded-full bg-linear-to-tr from-brand-violet/40 via-brand-magenta/35 to-brand-cyan/40 blur-3xl" />
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -bottom-12 h-72 w-72 rounded-full bg-linear-to-tl from-brand-amber/30 via-brand-sun/20 to-transparent blur-3xl"
+            />
+            <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4">
+              <h2 className="font-serif text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.015em] text-surface md:text-[3.5rem]">
+                ¿Cuántas bodas cubre al año?
+              </h2>
+              <p className="text-[1.0625rem] leading-[1.7rem] text-outline-variant">
+                Dígame el número y le paso la lista de precios de estudio, las
+                condiciones de marca y los tiempos de entrega.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+                <Button
+                  href={site.whatsappEstudios}
+                  variant="pill"
+                  color="inverse"
+                  className="min-h-12 px-8 text-[0.9375rem]"
+                >
+                  Escribir por WhatsApp
+                </Button>
+                <Button
+                  href={site.folleto}
+                  variant="pill"
+                  className="min-h-12 border border-surface/30 px-7 text-[0.9375rem] hover:border-surface"
+                  download
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <DownloadIcon className="h-5 w-5 flex-none" />
+                  Descargar folleto
+                </Button>
+              </div>
+            </div>
+          </div>
+        </Wrap>
       </section>
     </>
   )
