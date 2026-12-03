@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import clsx from 'clsx'
 import {
@@ -185,7 +185,12 @@ function SampleCard({ muestra, onOpen }) {
   )
 }
 
-function Summary({ muestra }) {
+// Dirección del iframe: las invitaciones con guía arrancan su recorrido.
+function urlVista(muestra) {
+  return muestra.guia ? `${muestra.url}?guia=1` : muestra.url
+}
+
+function Summary({ muestra, activa, onIr }) {
   let tono = tonos[muestra.tono]
 
   return (
@@ -224,29 +229,64 @@ function Summary({ muestra }) {
           Lo que incluye
           <span className="tabular-nums">{muestra.elementos.length}</span>
         </h3>
+        {muestra.guia && (
+          <p className="pt-3 text-[0.8125rem] leading-5 text-on-surface-variant">
+            Toque un elemento para verlo en la invitación.
+          </p>
+        )}
         <ul role="list" className="divide-y divide-outline-variant/50">
-          {muestra.elementos.map((elemento) => (
-            <li key={elemento.titulo} className="flex items-start gap-3 py-2.5">
-              <span
-                className={clsx(
-                  'flex h-8 w-8 flex-none items-center justify-center rounded-lg',
-                  tono.icono,
-                )}
-              >
-                <LineIcon name={elemento.icono} className="h-4 w-4" />
-              </span>
-              <span className="flex flex-col pt-1">
-                <span className="text-sm leading-5 text-on-surface">
-                  {elemento.titulo}
+          {muestra.elementos.map((elemento) => {
+            let contenido = (
+              <>
+                <span
+                  className={clsx(
+                    'flex h-8 w-8 flex-none items-center justify-center rounded-lg',
+                    tono.icono,
+                  )}
+                >
+                  <LineIcon name={elemento.icono} className="h-4 w-4" />
                 </span>
-                {elemento.detalle && (
-                  <span className="text-[0.8125rem] leading-5 text-on-surface-variant">
-                    {elemento.detalle}
+                <span className="flex flex-1 flex-col pt-1">
+                  <span className="text-sm leading-5 text-on-surface">
+                    {elemento.titulo}
                   </span>
+                  {elemento.detalle && (
+                    <span className="text-[0.8125rem] leading-5 text-on-surface-variant">
+                      {elemento.detalle}
+                    </span>
+                  )}
+                </span>
+              </>
+            )
+
+            return (
+              <li key={elemento.titulo}>
+                {muestra.guia && elemento.seccion ? (
+                  <button
+                    type="button"
+                    onClick={() => onIr(elemento)}
+                    aria-current={activa === elemento.titulo ? 'true' : undefined}
+                    className={clsx(
+                      'group -mx-2 flex w-[calc(100%+1rem)] items-start gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-violet',
+                      activa === elemento.titulo && 'bg-white',
+                    )}
+                  >
+                    {contenido}
+                    <ArrowIcon
+                      className={clsx(
+                        'mt-2 h-4 w-4 flex-none transition',
+                        activa === elemento.titulo
+                          ? tono.acento
+                          : 'text-outline-variant group-hover:translate-x-0.5 group-hover:text-on-surface-variant',
+                      )}
+                    />
+                  </button>
+                ) : (
+                  <div className="flex items-start gap-3 py-2.5">{contenido}</div>
                 )}
-              </span>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
       </div>
 
@@ -271,7 +311,7 @@ function Summary({ muestra }) {
 
 // La invitación real, cargada en un iframe. En pantallas grandes va dentro
 // de un celular; en el teléfono ocupa toda el área disponible.
-function LivePreview({ muestra, framed }) {
+function LivePreview({ muestra, framed, iframeRef }) {
   let [cargada, setCargada] = useState(false)
 
   let iframe = (
@@ -283,7 +323,8 @@ function LivePreview({ muestra, framed }) {
         </div>
       )}
       <iframe
-        src={muestra.url}
+        ref={iframeRef}
+        src={urlVista(muestra)}
         title={`Invitación de ${muestra.titulo}`}
         onLoad={() => setCargada(true)}
         allow="autoplay; fullscreen; clipboard-write; geolocation"
@@ -314,11 +355,36 @@ function LivePreview({ muestra, framed }) {
 
 function SampleViewer({ index, onClose, onNavigate }) {
   let [tab, setTab] = useState('invitacion')
+  let [activa, setActiva] = useState(null)
+  let iframeRef = useRef(null)
   let esEscritorio = useMediaQuery('(min-width: 1024px)')
   let muestra = muestras[index]
   let tono = tonos[muestra.tono]
   let anterior = (index - 1 + muestras.length) % muestras.length
   let siguiente = (index + 1) % muestras.length
+
+  function navegar(i) {
+    setActiva(null)
+    onNavigate(i)
+  }
+
+  // Cambia solo el ancla del iframe: la invitación no se recarga (la música
+  // sigue) y su modo guía salta a esa sección. El navegador permite cambiar
+  // la dirección de un iframe de otro dominio, aunque no leerla.
+  function irA(elemento) {
+    setActiva(elemento.titulo)
+    let ventana = iframeRef.current?.contentWindow
+    if (!ventana) return
+    let destino = `${urlVista(muestra)}#${elemento.seccion}`
+    if (esEscritorio) {
+      ventana.location.replace(destino)
+    } else {
+      // En el teléfono primero se muestra la invitación: oculta, no tiene
+      // medidas y el recorrido no sabría a dónde desplazarse.
+      setTab('invitacion')
+      setTimeout(() => ventana.location.replace(destino), 80)
+    }
+  }
 
   return (
     <Dialog open onClose={onClose} className="relative z-50 font-body">
@@ -352,7 +418,7 @@ function SampleViewer({ index, onClose, onNavigate }) {
               </span>
               <button
                 type="button"
-                onClick={() => onNavigate(anterior)}
+                onClick={() => navegar(anterior)}
                 aria-label={`Anterior: ${muestras[anterior].titulo}`}
                 className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface hover:bg-surface-low focus-visible:outline-2 focus-visible:outline-violet"
               >
@@ -360,7 +426,7 @@ function SampleViewer({ index, onClose, onNavigate }) {
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate(siguiente)}
+                onClick={() => navegar(siguiente)}
                 aria-label={`Siguiente: ${muestras[siguiente].titulo}`}
                 className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface hover:bg-surface-low focus-visible:outline-2 focus-visible:outline-violet"
               >
@@ -418,7 +484,7 @@ function SampleViewer({ index, onClose, onNavigate }) {
                 tab === 'resumen' ? 'block' : 'hidden',
               )}
             >
-              <Summary muestra={muestra} />
+              <Summary muestra={muestra} activa={activa} onIr={irA} />
             </aside>
             <div
               className={clsx(
@@ -430,6 +496,7 @@ function SampleViewer({ index, onClose, onNavigate }) {
                 key={muestra.slug}
                 muestra={muestra}
                 framed={esEscritorio}
+                iframeRef={iframeRef}
               />
             </div>
           </div>

@@ -11,6 +11,11 @@ import victoria from '@/images/landing/muestras/victoria.jpg'
 // src/images/landing/muestras/, impórtela arriba y sume un objeto a la lista.
 // `tono` es uno de: violeta, cyan, magenta, grafito, ambar.
 // `icono` de cada elemento es una llave de src/components/LineIcon.jsx.
+//
+// `guia: true` abre la invitación en modo guía (?guia=1): un recorrido por sus
+// secciones. Solo lo tienen las del repo `invitaciones`. En esas, la `seccion`
+// de un elemento es el id de su sección en la invitación; al tocarlo en el
+// resumen, la invitación salta ahí. Sin `seccion` el elemento no es botón.
 export const muestras = [
   {
     slug: 'camila',
@@ -23,20 +28,21 @@ export const muestras = [
     descripcion:
       'Corona dorada, sesión con caballo y todo lo que necesitan los invitados que vienen de fuera.',
     imagen: camila,
+    guia: true,
     tono: 'violeta',
     elementos: [
-      { icono: 'sobre', titulo: 'Apertura tipo sobre', detalle: '“Toca para abrir” antes de entrar' },
-      { icono: 'musica', titulo: 'Música de fondo', detalle: 'Con botón para pausarla' },
-      { icono: 'mensaje', titulo: 'Mensaje de bienvenida' },
-      { icono: 'personas', titulo: 'Padres y padrinos' },
-      { icono: 'reloj', titulo: 'Cuenta regresiva', detalle: 'Días, horas, minutos y segundos' },
-      { icono: 'calendario', titulo: 'Calendario del gran día' },
-      { icono: 'pin', titulo: 'Misa y recepción', detalle: 'Cada sede con su botón de ubicación' },
-      { icono: 'lista', titulo: 'Itinerario', detalle: 'Misa, recepción, cena, vals y baile' },
-      { icono: 'cama', titulo: 'Hoteles cercanos', detalle: 'Tres opciones con llamar y ubicación' },
-      { icono: 'vestido', titulo: 'Código de vestimenta', detalle: 'Formal, con ejemplos y colores a evitar' },
-      { icono: 'camara', titulo: 'Álbum compartido', detalle: 'Los invitados suben sus fotos del evento' },
-      { icono: 'check', titulo: 'Confirmación con pase personal', detalle: 'Por enlace individual o con código' },
+      { icono: 'sobre', titulo: 'Apertura tipo sobre', seccion: 'portada', detalle: '“Toca para abrir” antes de entrar' },
+      { icono: 'musica', titulo: 'Música de fondo', seccion: 'reproductor', detalle: 'Con botón para pausarla' },
+      { icono: 'mensaje', titulo: 'Mensaje de bienvenida', seccion: 'portada' },
+      { icono: 'personas', titulo: 'Padres y padrinos', seccion: 'padres' },
+      { icono: 'reloj', titulo: 'Cuenta regresiva', seccion: 'cuenta-regresiva', detalle: 'Días, horas, minutos y segundos' },
+      { icono: 'calendario', titulo: 'Calendario del gran día', seccion: 'calendario' },
+      { icono: 'pin', titulo: 'Misa y recepción', seccion: 'sedes', detalle: 'Cada sede con su botón de ubicación' },
+      { icono: 'lista', titulo: 'Itinerario', seccion: 'itinerario', detalle: 'Misa, recepción, cena, vals y baile' },
+      { icono: 'cama', titulo: 'Hoteles cercanos', seccion: 'hoteles', detalle: 'Tres opciones con llamar y ubicación' },
+      { icono: 'vestido', titulo: 'Código de vestimenta', seccion: 'dresscode', detalle: 'Formal, con ejemplos y colores a evitar' },
+      { icono: 'camara', titulo: 'Álbum compartido', seccion: 'album', detalle: 'Los invitados suben sus fotos del evento' },
+      { icono: 'check', titulo: 'Confirmación con pase personal', seccion: 'rsvp', detalle: 'Por enlace individual o con código' },
     ],
   },
   {
@@ -50,18 +56,19 @@ export const muestras = [
     descripcion:
       'Estilo rancho: flores aqua, sello para abrir y dress code vaquero formal.',
     imagen: atziri,
+    guia: true,
     tono: 'cyan',
     elementos: [
-      { icono: 'sobre', titulo: 'Sobre con sello', detalle: 'Se abre al tocar el sello' },
+      { icono: 'sobre', titulo: 'Sobre con sello', seccion: 'portada', detalle: 'Se abre al tocar el sello' },
       { icono: 'musica', titulo: 'Música de fondo' },
-      { icono: 'mensaje', titulo: 'Frase de bienvenida' },
-      { icono: 'reloj', titulo: 'Cuenta regresiva' },
-      { icono: 'personas', titulo: 'Padres y padrinos' },
-      { icono: 'camara', titulo: 'Galería de la sesión', detalle: 'Carrusel de 6 fotos' },
-      { icono: 'pin', titulo: 'Misa y recepción', detalle: 'Horario, dirección y mapa de cada sede' },
-      { icono: 'lista', titulo: 'Itinerario', detalle: 'Seis momentos, del arreglo al baile' },
-      { icono: 'vestido', titulo: 'Dress code vaquero formal', detalle: 'Sugerencias para ellos y ellas, colores reservados y ejemplos' },
-      { icono: 'check', titulo: 'Confirmación por WhatsApp', detalle: 'Cuatro respuestas listas para enviar' },
+      { icono: 'mensaje', titulo: 'Frase de bienvenida', seccion: 'portada' },
+      { icono: 'reloj', titulo: 'Cuenta regresiva', seccion: 'cuenta-regresiva' },
+      { icono: 'personas', titulo: 'Padres y padrinos', seccion: 'padres' },
+      { icono: 'camara', titulo: 'Galería de la sesión', seccion: 'galeria', detalle: 'Carrusel de 6 fotos' },
+      { icono: 'pin', titulo: 'Misa y recepción', seccion: 'sedes', detalle: 'Horario, dirección y mapa de cada sede' },
+      { icono: 'lista', titulo: 'Itinerario', seccion: 'itinerario', detalle: 'Seis momentos, del arreglo al baile' },
+      { icono: 'vestido', titulo: 'Dress code vaquero formal', seccion: 'dresscode', detalle: 'Sugerencias para ellos y ellas, colores reservados y ejemplos' },
+      { icono: 'check', titulo: 'Confirmación por WhatsApp', seccion: 'rsvp', detalle: 'Cuatro respuestas listas para enviar' },
     ],
   },
   {
@@ -75,13 +82,14 @@ export const muestras = [
     descripcion:
       'Ilustración en acuarela y una sola página ligera, directo a lo esencial.',
     imagen: victoria,
+    guia: true,
     tono: 'magenta',
     elementos: [
-      { icono: 'mensaje', titulo: 'Mensaje para el invitado' },
-      { icono: 'calendario', titulo: 'Guarda la fecha' },
-      { icono: 'reloj', titulo: 'Cuenta regresiva' },
-      { icono: 'pin', titulo: 'Ceremonia y recepción', detalle: 'Cada una con su mapa' },
-      { icono: 'check', titulo: 'Confirmación por WhatsApp', detalle: 'Incluye si puede llevar un invitado' },
+      { icono: 'mensaje', titulo: 'Mensaje para el invitado', seccion: 'mensaje' },
+      { icono: 'calendario', titulo: 'Guarda la fecha', seccion: 'fecha' },
+      { icono: 'reloj', titulo: 'Cuenta regresiva', seccion: 'cuenta-regresiva' },
+      { icono: 'pin', titulo: 'Ceremonia y recepción', seccion: 'sedes', detalle: 'Cada una con su mapa' },
+      { icono: 'check', titulo: 'Confirmación por WhatsApp', seccion: 'rsvp', detalle: 'Incluye si puede llevar un invitado' },
     ],
   },
   {
