@@ -2,7 +2,6 @@
 export const navegacion = [
   ['Servicios', '/#servicios'],
   ['Arme su paquete', '/#arma'],
-  ['Secciones', '/#secciones'],
-  ['Cómo funciona', '/#como-funciona'],
+  ['Vigencia', '/#vigencia'],
   ['Preguntas', '/#preguntas'],
 ]

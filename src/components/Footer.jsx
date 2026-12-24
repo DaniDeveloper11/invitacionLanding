@@ -36,12 +36,6 @@ export function Footer() {
         </nav>
 
         <div className="flex flex-col gap-1 md:items-end">
-          <Link
-            href="/revendedores"
-            className="text-sm text-violet underline-offset-4 hover:underline"
-          >
-            Programa para foto estudios
-          </Link>
           <p className="font-mono text-[0.8125rem] text-on-surface-variant">
             {site.ciudad}, {site.estado} · &copy; {new Date().getFullYear()}
           </p>
