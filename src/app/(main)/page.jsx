@@ -5,6 +5,7 @@ import { Examples } from '@/components/Examples'
 import { Faqs } from '@/components/Faqs'
 import { Hero } from '@/components/Hero'
 import { HowItWorks } from '@/components/HowItWorks'
+import { PackageBuilder } from '@/components/PackageBuilder'
 import { SecondaryFeatures } from '@/components/SecondaryFeatures'
 import { Services } from '@/components/Services'
 
@@ -14,6 +15,7 @@ export default function Home() {
       <Hero />
       <Examples />
       <Services />
+      <PackageBuilder />
       <SecondaryFeatures />
       <HowItWorks />
       <CustomDesign />
