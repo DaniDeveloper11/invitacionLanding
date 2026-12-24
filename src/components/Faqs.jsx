@@ -10,8 +10,8 @@ import { SectionHeading } from '@/components/SectionHeading'
 import {
   disenos,
   invitacion,
-  otrosServicios,
   pesos,
+  rondaExtra,
   servicios,
   vigenciaMeses,
 } from '@/config/precios'
@@ -19,7 +19,6 @@ import { site } from '@/config/site'
 
 const [, colores] = disenos
 const pases = servicios.find((s) => s.id === 'pases')
-const extra = otrosServicios.find((o) => o.nombre.startsWith('Ronda'))
 
 const faqs = [
   {
@@ -51,7 +50,7 @@ const faqs = [
   },
   {
     question: '¿Y si no me gusta el diseño?',
-    answer: `Incluye 1 ronda de cambios: primero ve la propuesta completa, ahí ajustamos lo que quiera y hasta que usted la apruebe se publica. Cada ronda adicional cuesta ${extra.precio}.`,
+    answer: `Incluye 1 ronda de cambios: primero ve la propuesta completa, ahí ajustamos lo que quiera y hasta que usted la apruebe se publica. Cada ronda adicional cuesta ${pesos(rondaExtra)}.`,
   },
   {
     question: '¿Cuánto tiempo antes tengo que pedirla?',

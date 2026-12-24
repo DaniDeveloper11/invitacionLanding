@@ -5,7 +5,6 @@ import { SectionHeading, Wrap } from '@/components/SectionHeading'
 import {
   disenos,
   invitacion,
-  otrosServicios,
   pesos,
   servicios,
   vigenciaMeses,
@@ -157,35 +156,6 @@ export function Services() {
               <Servicio key={tarjeta.nombre} {...tarjeta} />
             ))}
           </div>
-        </div>
-
-        <div className="mt-12">
-          <h3 className="font-mono text-[0.8125rem] leading-[1.125rem] font-medium tracking-[0.12em] text-violet uppercase">
-            Otros servicios
-          </h3>
-          <ul
-            role="list"
-            className="mt-2 grid grid-cols-1 gap-x-8 md:grid-cols-2"
-          >
-            {otrosServicios.map((otro) => (
-              <li
-                key={otro.nombre}
-                className="flex items-baseline gap-6 border-b border-outline-variant/70 py-4"
-              >
-                <div className="flex-auto">
-                  <p className="text-[1.0625rem] leading-7 text-on-surface">
-                    {otro.nombre}
-                  </p>
-                  <p className="mt-0.5 text-sm leading-[1.3rem] text-on-surface-variant">
-                    {otro.descripcion}
-                  </p>
-                </div>
-                <p className="flex-none font-mono text-base font-medium text-on-surface tabular-nums">
-                  {otro.precio}
-                </p>
-              </li>
-            ))}
-          </ul>
         </div>
       </Wrap>
     </section>

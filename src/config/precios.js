@@ -70,35 +70,8 @@ export const combos = [
   { nombre: 'Invitación + pases', servicios: ['pases'], precio: 699 },
 ]
 
-// Servicios que se siguen ofreciendo fuera de la calculadora.
-export const otrosServicios = [
-  {
-    nombre: 'Dominio propio',
-    precio: '$800',
-    descripcion: 'Su enlace con sus nombres, en lugar de un subdominio.',
-  },
-  {
-    nombre: 'Video invitación para Instagram',
-    precio: '$1,100',
-    descripcion: 'Versión vertical de 15 segundos para historias y reels.',
-  },
-  {
-    nombre: 'Versión en inglés',
-    precio: '$1,100',
-    descripcion:
-      'La misma invitación en los dos idiomas, con un botón para cambiar.',
-  },
-  {
-    nombre: 'Ronda de cambios adicional',
-    precio: '$350',
-    descripcion: 'Para ajustar más allá de la ronda incluida.',
-  },
-  {
-    nombre: 'Entrega en 48 horas',
-    precio: '+50%',
-    descripcion: 'Cuando la fecha ya está encima y no hay margen de espera.',
-  },
-]
+// Cada ronda de cambios después de la incluida (se menciona en Preguntas).
+export const rondaExtra = 350
 
 export function pesos(monto) {
   return '$' + monto.toLocaleString('es-MX')
