@@ -78,7 +78,7 @@ export function PackageBuilder() {
       <Wrap className="grid grid-cols-1 items-start gap-8 py-16 lg:grid-cols-5">
         <div className="flex flex-col gap-4 lg:col-span-3">
           <div className="flex flex-col gap-1.5">
-            <Eyebrow>04 / Arme su paquete</Eyebrow>
+            <Eyebrow>05 / Arme su paquete</Eyebrow>
             <h2
               id="arma-title"
               className="font-serif text-[1.75rem] leading-[1.14] font-semibold tracking-[-0.01em] text-balance text-on-surface md:text-[2.75rem]"

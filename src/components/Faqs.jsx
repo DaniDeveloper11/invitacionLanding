@@ -96,7 +96,7 @@ export function Faqs() {
       <div className="relative mx-auto max-w-4xl px-6 py-16">
         <SectionHeading
           id="preguntas-title"
-          eyebrow="06 / Preguntas"
+          eyebrow="07 / Preguntas"
           title="Preguntas frecuentes"
         />
         <ul role="list" className="border-t border-outline-variant">

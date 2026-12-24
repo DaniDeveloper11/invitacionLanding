@@ -44,7 +44,7 @@ export function Validity() {
       <Wrap className="py-16">
         <SectionHeading
           id="vigencia-title"
-          eyebrow="05 / Vigencia"
+          eyebrow="06 / Vigencia"
           title="Una sola fecha que recordar"
         >
           Su invitación y todos sus servicios quedan en línea hasta{' '}

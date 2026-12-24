@@ -14,6 +14,7 @@ export const invitacion = {
     'Galería de fotos y música',
     'Vista previa al compartir en WhatsApp',
     'Botón para que le confirmen por WhatsApp',
+    'Las secciones que su evento necesite',
     '1 ronda de cambios',
   ],
 }
