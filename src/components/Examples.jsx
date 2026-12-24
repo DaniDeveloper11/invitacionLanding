@@ -518,16 +518,11 @@ export function Examples() {
       <Wrap className="py-16">
         <SectionHeading
           id="ejemplos-title"
-          eyebrow="Véalas antes de elegir"
-          title={
-            <>
-              Invitaciones reales con{' '}
-              <em className="font-normal text-violet italic">diseños únicos</em>
-            </>
-          }
+          eyebrow="02 / Ejemplos"
+          title="Invitaciones que ya hicimos"
         >
-          Son las mismas que recibieron los invitados. Ábralas para recorrerlas
-          y ver todo lo que incluye cada una.
+          Cada una con su propio estilo y su propio enlace. Son las mismas que
+          recibieron los invitados: ábralas para recorrerlas.
         </SectionHeading>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
