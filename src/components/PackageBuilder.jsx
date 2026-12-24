@@ -197,7 +197,7 @@ export function PackageBuilder() {
             </p>
             <a
               href={enlaceWhatsapp(lineas, total)}
-              className="mt-1 inline-flex min-h-12 items-center justify-center rounded-full bg-surface px-6 text-[0.9375rem] tracking-[0.03em] text-primary transition hover:bg-surface-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-container"
+              className="mt-1 inline-flex min-h-12 items-center justify-center rounded-full bg-surface px-6 py-2 text-center text-[0.9375rem] tracking-[0.03em] text-primary transition hover:bg-surface-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-container"
             >
               Pedir esta invitación por WhatsApp
             </a>
