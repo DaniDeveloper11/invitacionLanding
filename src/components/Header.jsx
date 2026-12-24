@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import {
   Popover,
   PopoverButton,
@@ -52,7 +53,22 @@ function MobileNavLink(props) {
   )
 }
 
+// Botón que cruza entre la portada y la página de foto estudios.
+function useCruce() {
+  const enEstudios = usePathname()?.startsWith('/revendedores')
+  return enEstudios
+    ? {
+        otra: ['/', 'Para su evento'],
+        whatsapp: [site.whatsappEstudios, 'Escribir por WhatsApp'],
+      }
+    : {
+        otra: ['/revendedores', 'Para foto estudios'],
+        whatsapp: [site.whatsapp, 'Cotizar por WhatsApp'],
+      }
+}
+
 export function Header() {
+  const { otra, whatsapp } = useCruce()
   return (
     <header className="relative z-50 border-b border-outline-variant/60 bg-surface font-body">
       <PrismBar />
@@ -67,7 +83,7 @@ export function Header() {
 
         <nav
           aria-label="Navegación principal"
-          className="hidden items-center gap-5 lg:flex"
+          className="hidden items-center gap-4 lg:flex xl:gap-5"
         >
           {navegacion.map(([label, href], index) => (
             <Fragment key={href}>
@@ -78,7 +94,7 @@ export function Header() {
               )}
               <Link
                 href={href}
-                className="text-sm text-on-surface-variant transition-colors hover:text-violet"
+                className="text-sm whitespace-nowrap text-on-surface-variant transition-colors hover:text-violet"
               >
                 {label}
               </Link>
@@ -86,12 +102,12 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 max-lg:hidden">
-          <Button href="/#ejemplos" variant="pill" color="outline">
-            Ver ejemplos
+        <div className="flex items-center gap-2 whitespace-nowrap max-lg:hidden">
+          <Button href={otra[0]} variant="pill" color="outline">
+            {otra[1]}
           </Button>
-          <Button href={site.whatsapp} variant="pill">
-            Cotizar por WhatsApp
+          <Button href={whatsapp[0]} variant="pill">
+            {whatsapp[1]}
           </Button>
         </div>
 
@@ -141,15 +157,16 @@ export function Header() {
                         ))}
                       </div>
                       <div className="mt-8 flex flex-col gap-3">
-                        <Button
-                          href="/#ejemplos"
+                        <PopoverButton
+                          as={Button}
+                          href={otra[0]}
                           variant="pill"
                           color="outline"
                         >
-                          Ver ejemplos
-                        </Button>
-                        <Button href={site.whatsapp} variant="pill">
-                          Cotizar por WhatsApp
+                          {otra[1]}
+                        </PopoverButton>
+                        <Button href={whatsapp[0]} variant="pill">
+                          {whatsapp[1]}
                         </Button>
                       </div>
                     </PopoverPanel>
