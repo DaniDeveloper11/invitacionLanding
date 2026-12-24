@@ -3,12 +3,12 @@ import { ImageResponse } from 'next/og'
 import { site } from '@/config/site'
 
 export const alt =
-  'Invitaciones digitales a la medida para bodas y XV años. Desde $1,600, lista en 3 días, sin costo por invitado.'
+  'Invitaciones digitales para bodas y XV años desde $399, lista en 3 días. Servicios aparte: confirmaciones, WhatsApp y fotos.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const dynamic = 'force-static'
 
-const datos = ['Desde $1,600', 'Lista en 3 días', 'Sin costo por invitado']
+const datos = ['Desde $399', 'Lista en 3 días', 'Servicios aparte']
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -55,12 +55,12 @@ export default function OpengraphImage() {
               flexDirection: 'column',
             }}
           >
-            <div style={{ display: 'flex' }}>Una invitación hecha</div>
+            <div style={{ display: 'flex' }}>Su invitación digital</div>
             <div style={{ display: 'flex' }}>
-              <span style={{ color: '#6e2639', fontStyle: 'italic' }}>
-                solo
+              <span>desde&nbsp;</span>
+              <span style={{ color: '#724d9d', fontStyle: 'italic' }}>
+                $399
               </span>
-              <span>&nbsp;para su evento</span>
             </div>
           </div>
           <div
@@ -73,8 +73,8 @@ export default function OpengraphImage() {
               display: 'flex',
             }}
           >
-            Se diseña desde cero con sus colores y le llega a cada invitado por
-            WhatsApp con un solo enlace.
+            Un sitio propio para su evento. Súmele solo lo que necesite:
+            confirmaciones con pases, envío por WhatsApp y fotos.
           </div>
         </div>
 

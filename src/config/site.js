@@ -19,12 +19,12 @@ export const site = {
   // Dominio definitivo. Debe ser absoluto y con https: WhatsApp y Facebook no
   // leen rutas relativas al generar la vista previa. En Cloudflare Pages se
   // define la variable de entorno NEXT_PUBLIC_SITE_URL con el dominio real.
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://invitaciones.example.mx',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://sombradecolores.com',
   // Lo que se ve al pegar el enlace en un chat.
   compartir: {
-    titulo: 'Invitaciones digitales a la medida para bodas y XV',
+    titulo: 'Invitaciones digitales desde $399 para bodas y XV',
     descripcion:
-      'Diseñada desde cero con sus colores. Confirmaciones en lista, sin costo por invitado. Desde $1,600 y lista en 3 días.',
+      'Su invitación con sitio propio por $399. Súmele confirmaciones con pases, envío por WhatsApp y fotos de sus invitados.',
   },
 }
 

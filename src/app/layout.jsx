@@ -16,9 +16,9 @@ const FUENTES =
   '&family=Spline+Sans+Mono:wght@400;500' +
   '&display=swap'
 
-const titulo = `Invitaciones digitales a la medida para bodas y XV | ${site.ciudad}`
+const titulo = `Invitaciones digitales desde $399 para bodas y XV | ${site.ciudad}`
 const descripcion =
-  'Invitaciones digitales diseñadas desde cero para su evento. Confirmaciones en lista, sin costo por invitado. Desde $1,600 y lista en 3 días.'
+  'Invitación digital con sitio propio por $399, lista en 3 días. Súmele solo lo que necesite: confirmaciones con pases, envío por WhatsApp y fotos de sus invitados.'
 
 export const metadata = {
   // Necesario para que og:image y canonical salgan como URL absolutas.
