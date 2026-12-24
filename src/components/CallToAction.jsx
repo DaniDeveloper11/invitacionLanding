@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { Button } from '@/components/Button'
 import { PrismBar, Wrap } from '@/components/SectionHeading'
+import { invitacion, pesos } from '@/config/precios'
 import { site } from '@/config/site'
 
 export function CallToAction() {
@@ -22,11 +23,11 @@ export function CallToAction() {
           />
           <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4">
             <h2 className="font-serif text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.015em] text-surface md:text-[3.5rem]">
-              Aparte su fecha
+              Empiece con su invitación de {pesos(invitacion.precio)}
             </h2>
             <p className="text-[1.0625rem] leading-[1.7rem] text-outline-variant">
-              Lista en 3 días. Sin costo por invitado. Mándeme la fecha y el
-              tipo de evento y le paso la propuesta, sin compromiso.
+              Lista en 3 días. Mándeme la fecha y el tipo de evento y le paso la
+              propuesta, sin compromiso.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-6 pt-2">
               <Button

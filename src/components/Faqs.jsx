@@ -7,38 +7,66 @@ import {
 } from '@headlessui/react'
 
 import { SectionHeading } from '@/components/SectionHeading'
+import {
+  disenos,
+  invitacion,
+  otrosServicios,
+  pesos,
+  servicios,
+  vigenciaMeses,
+} from '@/config/precios'
 import { site } from '@/config/site'
+
+const [, colores] = disenos
+const pases = servicios.find((s) => s.id === 'pases')
+const extra = otrosServicios.find((o) => o.nombre.startsWith('Ronda'))
 
 const faqs = [
   {
-    question: '¿Por qué cuesta más que las de $500 que veo en redes?',
+    question: `¿Qué incluye la invitación de ${pesos(invitacion.precio)}?`,
+    answer: `Un sitio propio para su evento con fecha, lugar con mapa, dress code, galería, música y un botón para que le confirmen por WhatsApp. Usa una de mis plantillas; si la quiere con sus colores son ${pesos(colores.precio)} más.`,
+  },
+  {
+    question: '¿Puedo agregar un servicio después?',
     answer:
-      'Esas son plantillas: le cambian el nombre y la fecha a un diseño que ya usaron cuarenta veces. La suya se diseña desde cero con sus colores, su tipografía y su concepto. Si quiere, se las comparo lado a lado.',
+      'Sí. Su invitación se queda igual y le sumo el servicio cuando lo necesite, por ejemplo la confirmación con pases cuando ya tenga su lista de invitados.',
+  },
+  {
+    question: '¿Cómo recibo las confirmaciones?',
+    answer: `Con la invitación sola le llegan por WhatsApp, una por una. Con la confirmación con pases (${pesos(pases.precio)}) cada invitado confirma en su enlace y la lista se llena sola: entra cuando quiera y ve quién va y cuántos son.`,
+  },
+  {
+    question: '¿Desde qué número llegan los mensajes?',
+    answer:
+      'Con el envío por WhatsApp las invitaciones y los recordatorios salen desde mi número y usted ve si llegaron. Sin ese servicio, usted comparte su enlace desde su celular.',
+  },
+  {
+    question: '¿Cuánto tiempo estará en línea?',
+    answer: `Hasta ${vigenciaMeses} meses después de la fecha de su evento, sin importar cuándo sea. Antes de esa fecha descargue sus fotos y su lista.`,
+  },
+  {
+    question: '¿Cómo se paga?',
+    answer:
+      'Por transferencia o depósito. La invitación sola se paga completa al apartar. Con servicios, 50% al apartar y 50% antes de publicarla.',
   },
   {
     question: '¿Y si no me gusta el diseño?',
+    answer: `Incluye 1 ronda de cambios: primero ve la propuesta completa, ahí ajustamos lo que quiera y hasta que usted la apruebe se publica. Cada ronda adicional cuesta ${extra.precio}.`,
+  },
+  {
+    question: '¿Cuánto tiempo antes tengo que pedirla?',
     answer:
-      'Su paquete incluye entre 1 y 3 rondas de cambios según el que elija. Primero ve la propuesta completa, ahí ajustamos lo que quiera, y hasta que usted la apruebe se publica.',
+      'Queda lista en 3 días desde que recibo su material completo. Si va con menos tiempo se puede entregar en 48 horas con un cargo del 50%.',
+  },
+  {
+    question: '¿Y si cancelo?',
+    answer:
+      'Le devuelvo el anticipo completo si todavía no empiezo. Ya iniciado el diseño, no hay devolución.',
   },
   {
     question: 'Mis invitados mayores no usan WhatsApp, ¿cómo le hacen?',
     answer:
       'Abre en cualquier teléfono con solo el enlace, no hay que instalar nada. Y las confirmaciones que le lleguen por teléfono usted las captura a mano, para que toda la lista quede en un solo lugar.',
-  },
-  {
-    question: '¿Cuánto tiempo antes tengo que pedirla?',
-    answer:
-      'Lo ideal son tres semanas antes de la fecha en que quiere empezar a repartirla. Si va con menos tiempo se puede entregar en 48 horas con un cargo del 50%.',
-  },
-  {
-    question: '¿Cómo recibo las confirmaciones?',
-    answer:
-      'En la Sencilla le llegan por WhatsApp, una por una. En la Completa la gente confirma dentro de la invitación y la lista se llena sola: entra cuando quiera y ahí está quién va y cuántos son, lista para entregársela al salón.',
-  },
-  {
-    question: '¿Cuánto tiempo estará en línea?',
-    answer:
-      'De 4 a 12 meses según el paquete. Después puede renovarla por $450 al año, o quedarse con la copia del sitio que se le entrega al cerrar.',
   },
 ]
 
@@ -69,7 +97,7 @@ export function Faqs() {
       <div className="relative mx-auto max-w-4xl px-6 py-16">
         <SectionHeading
           id="preguntas-title"
-          eyebrow="07 / Preguntas"
+          eyebrow="06 / Preguntas"
           title="Preguntas frecuentes"
         />
         <ul role="list" className="border-t border-outline-variant">

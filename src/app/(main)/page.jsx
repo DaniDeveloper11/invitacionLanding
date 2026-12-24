@@ -8,6 +8,7 @@ import { HowItWorks } from '@/components/HowItWorks'
 import { PackageBuilder } from '@/components/PackageBuilder'
 import { SecondaryFeatures } from '@/components/SecondaryFeatures'
 import { Services } from '@/components/Services'
+import { Validity } from '@/components/Validity'
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <Examples />
       <Services />
       <PackageBuilder />
+      <Validity />
       <SecondaryFeatures />
       <HowItWorks />
       <CustomDesign />
