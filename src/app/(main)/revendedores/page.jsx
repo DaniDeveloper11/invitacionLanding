@@ -8,12 +8,18 @@ import {
   Wrap,
 } from '@/components/SectionHeading'
 import { StudioDemo } from '@/components/StudioDemo'
+import {
+  gananciaEstudio,
+  paqueteEstudio,
+  pesos,
+  sugeridoEstudio,
+  vigenciaMeses,
+} from '@/config/precios'
 import { ogBase, site } from '@/config/site'
 
 export const metadata = {
   title: 'Programa de revendedores para foto estudios',
-  description:
-    'Venda la invitación digital con su marca y quédese con hasta el 44% de margen. Precios de mayoreo, extras y condiciones para foto estudios.',
+  description: `Venda el paquete completo de invitación digital con la marca de su estudio y gane ${pesos(gananciaEstudio)} por evento.`,
   // Sin esto hereda el canonical del layout ('/') y Google trata esta página
   // como duplicado de la portada.
   alternates: {
@@ -22,43 +28,12 @@ export const metadata = {
   openGraph: {
     ...ogBase,
     title: 'Programa de revendedores para foto estudios',
-    description:
-      'Venda la invitación digital con su marca y quédese con hasta el 44% de margen.',
+    description: `Venda la invitación digital con su marca y gane ${pesos(gananciaEstudio)} por evento.`,
     url: '/revendedores',
   },
 }
 
-const paquetes = [
-  {
-    name: 'Sencilla',
-    paga: '$900',
-    vende: '$1,600',
-    gana: '$700',
-    margen: '44%',
-    accent: 'text-prism-cyan',
-    bar: 'h-1 bg-brand-cyan/70',
-  },
-  {
-    name: 'Completa',
-    label: 'La que más se vende',
-    paga: '$2,200',
-    vende: '$3,800',
-    gana: '$1,600',
-    margen: '42%',
-    accent: 'text-violet',
-    bar: 'h-1.5 bg-linear-to-r from-brand-violet via-brand-magenta to-brand-amber',
-    destacada: true,
-  },
-  {
-    name: 'Premium',
-    paga: '$3,360',
-    vende: '$6,000',
-    gana: '$2,640',
-    margen: '44%',
-    accent: 'text-prism-amber',
-    bar: 'h-1 bg-brand-amber/80',
-  },
-]
+const margen = Math.round((gananciaEstudio / sugeridoEstudio) * 100)
 
 const pasos = [
   {
@@ -66,7 +41,7 @@ const pasos = [
     description: 'Usted cierra con su cliente y me manda el material.',
   },
   {
-    name: 'Yo diseño y programo',
+    name: 'Yo la diseño',
     description: 'Desde cero, con los colores y el concepto del evento.',
   },
   {
@@ -74,34 +49,10 @@ const pasos = [
     description: 'Revisa, se la muestra a su cliente y cobra.',
   },
   {
-    name: 'Se publica',
-    description: 'Publico el sitio y usted me paga el mayorista.',
+    name: 'Se publica y se envía',
+    description:
+      'Publico el sitio, mando los pases por WhatsApp y usted me paga el resto.',
   },
-]
-
-const comparativo = [
-  ['Diseño a la medida', 'Sí', 'Sí', 'Sí'],
-  ['Secciones', '4', 'Ilimitadas', 'Las que pida'],
-  ['Fotos en galería', '6', '12', 'Sin límite'],
-  ['Música de fondo', '—', 'Sí', 'Sí'],
-  ['Mapa', 'Enlace', 'En la página', 'Varias sedes'],
-  ['Recorrido guiado por la invitación', '—', 'Sí', 'Sí'],
-  ['Confirmaciones', 'Por WhatsApp', 'Lista automática', 'Pase por invitado'],
-  ['Dirección web', 'Subdominio', 'Subdominio', 'Dominio propio'],
-  ['Cambios incluidos', '1', '2', '3'],
-  ['Entrega', '3 días', '5 a 7 días', '10 a 14 días'],
-  ['En línea por', '4 meses', '6 meses', '12 meses'],
-]
-
-const extras = [
-  ['Pase personalizado por invitado', '$700', '$1,250'],
-  ['Panel con el conteo de confirmados', '$500', '$900'],
-  ['Galería del evento en el mismo enlace', '$500', '$900'],
-  ['Dominio propio', '$450', '$800'],
-  ['Video invitación para Instagram', '$600', '$1,100'],
-  ['Recordatorio automático a los confirmados', '$400', '$700'],
-  ['Versión en inglés', '$600', '$1,100'],
-  ['Entrega en 48 horas', '+50% del paquete', 'A su criterio'],
 ]
 
 const argumentos = [
@@ -110,15 +61,15 @@ const argumentos = [
     puntos: [
       [
         'Cuesta menos que imprimir.',
-        '150 impresas y repartidas pasan de $6,000. La digital llega a 300 personas sin costo por invitado.',
+        `150 impresas y repartidas pasan de $6,000. Aquí va todo por ${pesos(sugeridoEstudio)}.`,
       ],
       [
         'Si cambia algo, se corrige.',
-        'Cambió la hora o el lugar: se edita y todos ven la versión nueva. Lo impreso ya se repartió.',
+        'Cambió la hora o el lugar: se edita y todos ven la versión nueva.',
       ],
       [
         'Sabe quién va.',
-        'Las confirmaciones llegan en lista, no en ochenta conversaciones de WhatsApp.',
+        'Cada invitado recibe su pase por WhatsApp y las confirmaciones llegan en lista.',
       ],
     ],
   },
@@ -134,8 +85,8 @@ const argumentos = [
         'La sesión de compromiso alimenta la portada y la galería.',
       ],
       [
-        'Su marca circula entre 200 invitados.',
-        'Gente que justo está viendo un evento bien hecho.',
+        'Las fotos de los invitados le llegan a usted.',
+        'Más material del evento y su marca frente a 200 invitados.',
       ],
     ],
   },
@@ -146,12 +97,15 @@ const condiciones = [
     'Pago',
     '50% al mandar el material, 50% antes de publicar. Transferencia o depósito.',
   ],
-  ['Sin mi marca', 'Siempre. El pie de página puede llevar la de su estudio.'],
+  ['Sin mi marca', 'Siempre. La portada y el pie llevan la de su estudio.'],
+  [
+    'Vigencia',
+    `En línea hasta ${vigenciaMeses} meses después del evento, sea cuando sea.`,
+  ],
   [
     'Cancelación',
     'Anticipo completo de vuelta si aún no empiezo. Ya iniciada, no hay devolución.',
   ],
-  ['Se le entrega copia', 'Del sitio, al cerrar cada proyecto.'],
 ]
 
 const material = [
@@ -159,8 +113,8 @@ const material = [
   'Nombres como deben aparecer',
   'Una foto de portada y de 6 a 15 para la galería',
   'Los textos ya revisados',
-  'El WhatsApp donde quieren recibir las confirmaciones',
-  'La canción, si lleva música',
+  'La lista de invitados con sus teléfonos y número de pases',
+  'El logo de su estudio',
 ]
 
 // Círculo del número de cada paso, en el orden de los tonos de la portada.
@@ -173,11 +127,17 @@ const circulos = [
 
 const puntos = [
   'bg-brand-violet',
-  'bg-brand-cyan',
-  'bg-brand-magenta',
   'bg-brand-amber',
+  'bg-brand-cyan',
   'bg-brand-green',
+  'bg-brand-magenta',
   'bg-brand-sun',
+]
+
+const chips = [
+  'Lista en 3 días',
+  `En línea hasta ${vigenciaMeses} meses después del evento`,
+  '2 rondas de cambios',
 ]
 
 // Fondo y color de la etiqueta de cada condición.
@@ -239,67 +199,99 @@ function Seccion({ id, className, children }) {
   )
 }
 
-function Paquete({ paquete }) {
+function Paquete() {
   return (
-    <article
-      className={clsx(
-        'flex flex-col overflow-hidden rounded-2xl bg-white',
-        paquete.destacada
-          ? 'order-first border border-violet/50 shadow-[0_24px_56px_-12px_rgba(140,102,184,0.34)] lg:order-0'
-          : 'border border-outline-variant',
-      )}
-    >
-      <div aria-hidden="true" className={clsx('w-full', paquete.bar)} />
-      <div className="flex flex-col gap-4 p-6">
-        <header className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-[1.75rem] leading-[2.125rem] font-medium text-on-surface">
-            {paquete.name}
-          </h3>
-          {paquete.label && (
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
+      <article className="flex flex-col overflow-hidden rounded-2xl border border-violet/50 bg-white shadow-[0_24px_56px_-12px_rgba(140,102,184,0.34)] lg:w-5/12">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-linear-to-r from-brand-violet via-brand-magenta to-brand-amber"
+        />
+        <div className="flex flex-col gap-5 p-7">
+          <header className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-serif text-[1.75rem] leading-[2.125rem] font-medium text-on-surface">
+              {paqueteEstudio.nombre}
+            </h3>
             <span className="rounded-full bg-violet-container px-2.5 py-1 text-xs tracking-[0.04em] text-on-violet-container">
-              {paquete.label}
+              Diseño desde cero
             </span>
-          )}
-        </header>
-        <dl className="divide-y divide-outline-variant/60 border-y border-outline-variant/60">
-          <div className="flex items-baseline justify-between py-2.5">
-            <dt className="text-sm text-on-surface-variant">Usted paga</dt>
-            <dd className="font-mono text-lg text-on-surface tabular-nums">
-              {paquete.paga}
-            </dd>
+          </header>
+          <dl className="divide-y divide-outline-variant/60 border-y border-outline-variant/60">
+            <div className="flex items-baseline justify-between py-3">
+              <dt className="text-sm text-on-surface-variant">Usted paga</dt>
+              <dd className="font-mono text-lg text-on-surface tabular-nums">
+                {pesos(paqueteEstudio.precio)}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between py-3">
+              <dt className="text-sm text-on-surface-variant">
+                Vende en <span className="text-xs">(sugerido)</span>
+              </dt>
+              <dd className="font-mono text-lg text-on-surface tabular-nums">
+                {pesos(sugeridoEstudio)}
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="font-mono text-[0.8125rem] font-medium tracking-[0.06em] text-violet uppercase">
+                Usted gana
+              </p>
+              <p className="font-serif text-[3.5rem] leading-none font-semibold text-on-surface tabular-nums">
+                {pesos(gananciaEstudio)}
+              </p>
+            </div>
+            <span className="rounded-full border border-current/25 px-2.5 py-1 font-mono text-xs font-medium text-violet tabular-nums">
+              {margen}% de margen
+            </span>
           </div>
-          <div className="flex items-baseline justify-between py-2.5">
-            <dt className="text-sm text-on-surface-variant">Vende en</dt>
-            <dd className="font-mono text-lg text-on-surface tabular-nums">
-              {paquete.vende}
-            </dd>
-          </div>
-        </dl>
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <p
-              className={clsx(
-                'font-mono text-[0.8125rem] font-medium tracking-[0.06em] uppercase',
-                paquete.accent,
-              )}
-            >
-              Usted gana
-            </p>
-            <p className="font-serif text-[2.75rem] leading-none font-semibold text-on-surface tabular-nums">
-              {paquete.gana}
-            </p>
-          </div>
-          <span
-            className={clsx(
-              'rounded-full border border-current/25 px-2.5 py-1 font-mono text-xs font-medium tabular-nums',
-              paquete.accent,
-            )}
-          >
-            {paquete.margen} de margen
-          </span>
+          <p className="text-[0.8125rem] leading-5 text-on-surface-variant">
+            Por cada evento. Si su cliente pide algo más elaborado, usted puede
+            cobrarlo más caro: el diseño ya es a la medida.
+          </p>
         </div>
+      </article>
+
+      <div className="flex flex-col gap-5 rounded-2xl border border-outline-variant bg-white p-7 lg:w-7/12">
+        <p className="font-mono text-[0.8125rem] font-medium tracking-[0.12em] text-violet uppercase">
+          Qué incluye
+        </p>
+        <ul
+          role="list"
+          className="grid grid-cols-1 gap-x-7 gap-y-4 sm:grid-cols-2"
+        >
+          {paqueteEstudio.incluye.map(([titulo, texto], index) => (
+            <li key={titulo} className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className={clsx(
+                  'mt-1.5 h-2.5 w-2.5 flex-none rounded-full',
+                  puntos[index % puntos.length],
+                )}
+              />
+              <span className="flex flex-col gap-0.5">
+                <strong className="text-base font-normal text-on-surface">
+                  {titulo}
+                </strong>
+                <span className="text-[0.8125rem] leading-5 text-on-surface-variant">
+                  {texto}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <ul role="list" className="mt-auto flex flex-wrap gap-2">
+          {chips.map((chip) => (
+            <li
+              key={chip}
+              className="rounded-full border border-outline-variant bg-surface-low px-3 py-1.5 font-mono text-xs text-on-surface-variant"
+            >
+              {chip}
+            </li>
+          ))}
+        </ul>
       </div>
-    </article>
+    </div>
   )
 }
 
@@ -315,16 +307,16 @@ export default function Revendedores() {
           <div className="flex flex-col items-start gap-6 lg:col-span-7">
             <Eyebrow>Programa de revendedores · Foto estudios</Eyebrow>
             <h1 className="font-serif text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.015em] text-balance text-on-surface md:text-[3.5rem]">
-              Usted la vende. Yo la hago. Se queda con{' '}
+              Usted la vende. Yo la hago. Gane{' '}
               <em className="font-normal text-violet italic">
-                hasta el 44% de margen
+                {pesos(gananciaEstudio)} por evento
               </em>
               .
             </h1>
             <p className="max-w-xl text-[1.0625rem] leading-[1.7rem] text-pretty text-on-surface-variant">
-              Cada invitación se diseña desde cero para ese evento: sus colores,
-              su tipografía, su concepto. No uso plantillas. Sale sin mi marca;
-              el pie de página puede llevar la de su estudio.
+              Un solo paquete, completo y diseñado desde cero para cada evento:
+              invitación, pases, envío por WhatsApp y fotos de invitados. Sale
+              con la marca de su estudio y la mía no aparece en ningún lado.
             </p>
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-violet/25 bg-violet-container/35 px-4 py-1.5">
               <span
@@ -332,7 +324,7 @@ export default function Revendedores() {
                 className="h-2 w-2 rounded-full bg-brand-magenta"
               />
               <span className="font-mono text-[0.8125rem] font-medium text-on-surface tabular-nums">
-                Desde $900 · Con su marca · Sin plantillas
+                Un paquete · Diseño desde cero · Con su marca
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -341,7 +333,7 @@ export default function Revendedores() {
                 variant="pill"
                 className="min-h-12 px-7 text-[0.9375rem]"
               >
-                Pedir precios de estudio
+                Pedir el paquete de estudio
               </Button>
               <Button
                 href={site.folleto}
@@ -358,7 +350,7 @@ export default function Revendedores() {
             </div>
             <p className="max-w-lg border-t border-outline-variant/70 pt-5 text-sm leading-[1.4rem] text-on-surface-variant">
               Así la ve su cliente: con el nombre de su estudio en la portada y
-              en la firma. La mía no aparece en ningún lado.
+              en la firma.
             </p>
           </div>
           <div className="lg:col-span-5">
@@ -367,23 +359,19 @@ export default function Revendedores() {
         </Wrap>
       </section>
 
-      <Seccion id="precios">
+      <Seccion id="paquete">
         <SectionHeading
-          id="precios-title"
-          eyebrow="01 / Precios"
-          title="Lo que usted paga y lo que gana"
+          id="paquete-title"
+          eyebrow="01 / El paquete de estudio"
+          title="Un solo paquete, con todo"
         >
-          Pesos mexicanos, IVA incluido. El precio de venta lo decide usted; el
-          sugerido es sólo referencia.
+          Pesos mexicanos. El precio de venta lo decide usted; el sugerido es lo
+          mismo que pagaría su cliente en mi página.
         </SectionHeading>
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-          {paquetes.map((paquete) => (
-            <Paquete key={paquete.name} paquete={paquete} />
-          ))}
-        </div>
+        <Paquete />
       </Seccion>
 
-      <Seccion id="proceso">
+      <Seccion id="proceso" className="bg-surface-low/75">
         <SectionHeading
           id="proceso-title"
           eyebrow="02 / Proceso"
@@ -415,132 +403,10 @@ export default function Revendedores() {
         </div>
       </Seccion>
 
-      <Seccion id="comparativo" className="bg-surface-low/75">
-        <SectionHeading
-          id="comparativo-title"
-          eyebrow="03 / Qué incluye cada una"
-          title="El comparativo completo"
-        >
-          Las tres incluyen cuenta regresiva, galería, dress code, ubicación,
-          vista previa al compartir en WhatsApp y diseño pensado para el
-          celular.
-        </SectionHeading>
-        <div className="relative overflow-x-auto rounded-2xl border border-outline-variant bg-white">
-          <table className="w-full min-w-xl border-collapse text-left">
-            <thead>
-              <tr className="border-b border-outline-variant">
-                <th className="px-5 py-4">
-                  <span className="sr-only">Característica</span>
-                </th>
-                {paquetes.map((paquete) => (
-                  <th
-                    key={paquete.name}
-                    className={clsx(
-                      'px-4 py-4 text-center font-serif text-xl font-medium text-on-surface',
-                      paquete.destacada && 'bg-violet-container/25',
-                    )}
-                  >
-                    {paquete.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {comparativo.map(([fila, ...valores]) => (
-                <tr
-                  key={fila}
-                  className="border-b border-outline-variant/50 last:border-b-0"
-                >
-                  <th
-                    scope="row"
-                    className="px-5 py-3 text-sm font-normal text-on-surface-variant"
-                  >
-                    {fila}
-                  </th>
-                  {valores.map((valor, index) => (
-                    <td
-                      key={index}
-                      className={clsx(
-                        'px-4 py-3 text-center text-sm text-on-surface',
-                        paquetes[index].destacada && 'bg-violet-container/25',
-                      )}
-                    >
-                      {valor === 'Sí' ? (
-                        <>
-                          <CheckIcon
-                            className={clsx(
-                              'mx-auto h-[18px] w-[18px]',
-                              paquetes[index].accent,
-                            )}
-                          />
-                          <span className="sr-only">Sí</span>
-                        </>
-                      ) : valor === '—' ? (
-                        <>
-                          <span
-                            aria-hidden="true"
-                            className="text-outline-variant"
-                          >
-                            —
-                          </span>
-                          <span className="sr-only">No</span>
-                        </>
-                      ) : (
-                        valor
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Seccion>
-
-      <Seccion id="extras">
-        <SectionHeading
-          id="extras-title"
-          eyebrow="04 / Extras"
-          title="Los que más se venden, una vez que el cliente ya dijo sí"
-        >
-          A la izquierda lo que usted paga; a la derecha, el precio sugerido de
-          venta.
-        </SectionHeading>
-        <ul role="list" className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
-          {extras.map(([nombre, paga, vende], index) => (
-            <li
-              key={nombre}
-              className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-outline-variant/70 py-4"
-            >
-              <span className="flex items-center gap-2.5 text-[1.0625rem] leading-7 text-on-surface">
-                <span
-                  aria-hidden="true"
-                  className={clsx(
-                    'h-2 w-2 flex-none rounded-full',
-                    puntos[index % puntos.length],
-                  )}
-                />
-                {nombre}
-              </span>
-              <span className="ml-auto flex-none text-right font-mono text-sm text-on-surface-variant tabular-nums">
-                {paga}
-                <span aria-hidden="true" className="px-1.5">
-                  →
-                </span>
-                <span className="sr-only"> se vende en </span>
-                <span className="text-base font-medium text-violet">
-                  {vende}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Seccion>
-
       <Seccion id="argumentos">
         <SectionHeading
           id="argumentos-title"
-          eyebrow="05 / Cómo venderla"
+          eyebrow="03 / Cómo venderla"
           title="Los argumentos"
         />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -575,9 +441,10 @@ export default function Revendedores() {
             <em className="font-normal text-violet italic">más fácil</em>
           </h3>
           <p className="mt-3 max-w-3xl text-[1.0625rem] leading-[1.7rem] text-on-surface-variant">
-            Métala en el paquete de fotografía como cortesía, con el costo ya
-            absorbido en el precio total. El cliente siente que ganó algo y
-            usted no negocia el extra por separado.
+            Métala en el paquete de fotografía como cortesía, con los{' '}
+            {pesos(paqueteEstudio.precio)} ya absorbidos en el precio total. El
+            cliente siente que ganó algo y usted no negocia el extra por
+            separado.
           </p>
         </div>
       </Seccion>
@@ -589,7 +456,7 @@ export default function Revendedores() {
               id="condiciones-title"
               className="mb-6 font-mono text-[0.8125rem] leading-[1.125rem] font-medium tracking-[0.12em] text-violet uppercase"
             >
-              06 / Condiciones
+              04 / Condiciones
             </h2>
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {condiciones.map(([nombre, texto], index) => (
@@ -656,8 +523,8 @@ export default function Revendedores() {
                 ¿Cuántas bodas cubre al año?
               </h2>
               <p className="text-[1.0625rem] leading-[1.7rem] text-outline-variant">
-                Dígame el número y le paso la lista de precios de estudio, las
-                condiciones de marca y los tiempos de entrega.
+                Dígame el número y le mando el folleto, las condiciones de marca
+                y un ejemplo con el nombre de su estudio.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
                 <Button

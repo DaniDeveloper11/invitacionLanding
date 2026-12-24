@@ -117,3 +117,34 @@ export function cotizar({ servicios: elegidos, diseno }) {
     conServicios: lineas.length > 1,
   }
 }
+
+// Paquete único para foto estudios (página /revendedores): todo incluido con
+// diseño desde cero. El sugerido es lo que pagaría el cliente en la portada.
+export const paqueteEstudio = {
+  nombre: 'Paquete Estudio',
+  precio: 1099,
+  incluye: [
+    [
+      'Diseño desde cero',
+      'Colores, tipografía y concepto del evento. Sin plantillas.',
+    ],
+    [
+      'Todas las secciones',
+      'Itinerario, mesa de regalos, hoteles, galería, música y las que pida.',
+    ],
+    [
+      'Pases y confirmaciones',
+      'Un pase por invitado y la lista de confirmados al día.',
+    ],
+    ['Envío por WhatsApp', 'Cada invitado recibe su pase en su celular.'],
+    ['Fotos de invitados', 'QR en las mesas y descarga de todas las fotos.'],
+    [
+      'Con la marca de su estudio',
+      'En la portada y en el pie. La mía no aparece.',
+    ],
+  ],
+}
+
+export const sugeridoEstudio =
+  combos[0].precio + disenos.find((d) => d.id === 'cero').precio
+export const gananciaEstudio = sugeridoEstudio - paqueteEstudio.precio
