@@ -2,6 +2,7 @@ import Image from 'next/image'
 
 import { Button } from '@/components/Button'
 import { Eyebrow, Wrap } from '@/components/SectionHeading'
+import { invitacion, pesos, vigenciaMeses } from '@/config/precios'
 import { site } from '@/config/site'
 import fotoBoda from '@/images/landing/boda-ana-luis.jpg'
 
@@ -97,13 +98,15 @@ export function Hero() {
             01 / Invitaciones digitales · {site.ciudad}, {site.estado}
           </Eyebrow>
           <h1 className="font-serif text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.015em] text-balance text-on-surface md:text-[3.5rem]">
-            Invitaciones{' '}
-            <em className="font-normal text-violet italic">personalizadas</em>{' '}
-            y seguimiento a cada invitado
+            Su invitación digital desde{' '}
+            <em className="font-normal text-violet italic">
+              {pesos(invitacion.precio)}
+            </em>
           </h1>
           <p className="max-w-xl text-[1.0625rem] leading-[1.7rem] text-pretty text-on-surface-variant">
-            Con sus colores y su concepto. Confirmaciones en lista, sin costo
-            por invitado.
+            Un sitio propio para su boda, XV años o celebración. Empiece con la
+            invitación y súmele solo lo que necesite: confirmaciones con pases,
+            envío por WhatsApp y fotos de sus invitados.
           </p>
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-violet/25 bg-violet-container/35 px-4 py-1.5">
             <span
@@ -111,16 +114,17 @@ export function Hero() {
               className="h-2 w-2 rounded-full bg-brand-magenta"
             />
             <span className="font-mono text-[0.8125rem] font-medium text-on-surface tabular-nums">
-              Desde $1,600 · $0 por invitado · Lista en 3 días
+              Invitación {pesos(invitacion.precio)} · Servicios aparte · En
+              línea hasta {vigenciaMeses} meses después · Lista en 3 días
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <Button
-              href={site.whatsapp}
+              href="/#arma"
               variant="pill"
               className="min-h-12 px-7 text-[0.9375rem]"
             >
-              Cotizar por WhatsApp
+              Arme su paquete
             </Button>
             <Button
               href={site.ejemplo}
@@ -128,7 +132,7 @@ export function Hero() {
               color="outline"
               className="min-h-12 px-7 text-[0.9375rem]"
             >
-              Ver una invitación de ejemplo
+              Ver invitaciones reales
             </Button>
           </div>
         </div>
