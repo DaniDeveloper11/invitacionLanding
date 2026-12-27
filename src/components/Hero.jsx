@@ -108,16 +108,43 @@ export function Hero() {
             invitación y súmele solo lo que necesite: confirmaciones con pases,
             envío por WhatsApp y fotos de sus invitados.
           </p>
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-violet/25 bg-violet-container/35 px-4 py-1.5">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-brand-magenta"
-            />
-            <span className="font-mono text-[0.8125rem] font-medium text-on-surface tabular-nums">
-              Invitación {pesos(invitacion.precio)} · Servicios aparte · En
-              línea hasta {vigenciaMeses} meses después · Lista en 3 días
-            </span>
-          </div>
+          <ul role="list" className="flex flex-wrap gap-2">
+            {[
+              {
+                texto: `Invitación ${pesos(invitacion.precio)}`,
+                chip: 'border-violet/25 bg-violet-container/35',
+                punto: 'bg-brand-violet',
+              },
+              {
+                texto: 'Servicios aparte',
+                chip: 'border-prism-cyan/25 bg-prism-cyan-container/50',
+                punto: 'bg-brand-cyan',
+              },
+              {
+                texto: `En línea hasta ${vigenciaMeses} meses después`,
+                chip: 'border-prism-green/25 bg-prism-green-container/45',
+                punto: 'bg-brand-green',
+              },
+              {
+                texto: 'Lista en 3 días',
+                chip: 'border-prism-amber/25 bg-prism-amber-container/60',
+                punto: 'bg-brand-amber',
+              },
+            ].map(({ texto, chip, punto }) => (
+              <li
+                key={texto}
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 ${chip}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${punto}`}
+                />
+                <span className="font-mono text-[0.8125rem] font-medium text-on-surface tabular-nums">
+                  {texto}
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <Button
               href="/#arma"
