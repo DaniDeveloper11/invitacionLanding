@@ -1,0 +1,141 @@
+// Lo que /crear necesita del navegador: llamar al Worker, recordar la
+// invitación y comprobar que quien empieza no es un bot.
+import { creador } from '@/config/creador'
+
+/** Error con un mensaje para el cliente y, si viene del Worker, su `codigo`. */
+export class ErrorCreador extends Error {
+  constructor(mensaje, codigo) {
+    super(mensaje)
+    this.codigo = codigo
+  }
+}
+
+export async function pedir(ruta, { metodo = 'GET', token, cuerpo } = {}) {
+  let r
+  try {
+    r = await fetch(creador.api + ruta, {
+      method: metodo,
+      headers: {
+        ...(cuerpo && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: cuerpo && JSON.stringify(cuerpo),
+      // La IA puede tardar: hasta dos intentos de 10 s.
+      signal: AbortSignal.timeout(40_000),
+    })
+  } catch {
+    throw new ErrorCreador(
+      'No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.',
+      'sin_conexion',
+    )
+  }
+  const datos = await r.json().catch(() => null)
+  if (!r.ok || !datos) {
+    throw new ErrorCreador(
+      (r.status < 500 || datos?.codigo) && datos?.error
+        ? datos.error
+        : 'Algo falló de nuestro lado. Inténtalo de nuevo en un momento.',
+      datos?.codigo,
+    )
+  }
+  return datos
+}
+
+// ── La invitación de este dispositivo ───────────────────────────────────────
+//
+// { id, token }. El cliente la guarda en localStorage y la retoma cuando vuelva.
+// El equipo entra con un enlace, /crear#editar=<id>.<token>, que vale sólo para
+// esa pestaña: así no toma el lugar de otra invitación. Lo que va después de #
+// no se manda a ningún servidor, y se quita de la dirección al abrirlo.
+
+const CLAVE = 'creador:invitacion'
+
+// Con el almacenamiento bloqueado el chat funciona, sólo que no se retoma.
+function usar(almacen, hacer) {
+  try {
+    return hacer(window[almacen])
+  } catch {
+    return null
+  }
+}
+
+const leer = (almacen) =>
+  usar(almacen, (a) => {
+    const acceso = JSON.parse(a.getItem(CLAVE))
+    return acceso?.id && acceso?.token ? acceso : null
+  })
+
+const escribir = (almacen, acceso) =>
+  usar(almacen, (a) => a.setItem(CLAVE, JSON.stringify(acceso)))
+
+/** El acceso que toca al abrir la página, o null si es una invitación nueva. */
+export function leerAcceso() {
+  const enlace = window.location.hash.match(/^#editar=([\w-]{22})\.([\w-]+)$/)
+  if (enlace) {
+    const acceso = { id: enlace[1], token: enlace[2] }
+    escribir('sessionStorage', acceso)
+    window.history.replaceState(null, '', window.location.pathname)
+    return acceso
+  }
+  return leer('sessionStorage') ?? leer('localStorage')
+}
+
+export const guardarAcceso = (acceso) => escribir('localStorage', acceso)
+
+/** Olvida la invitación abierta; la del enlace, sin tocar la del dispositivo. */
+export function olvidarAcceso() {
+  const almacen = leer('sessionStorage') ? 'sessionStorage' : 'localStorage'
+  usar(almacen, (a) => a.removeItem(CLAVE))
+}
+
+// ── Turnstile ───────────────────────────────────────────────────────────────
+
+const SCRIPT =
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+
+let cargando
+
+function cargarTurnstile() {
+  cargando ??= new Promise((listo, falla) => {
+    const script = document.createElement('script')
+    script.src = SCRIPT
+    script.onload = () => listo(window.turnstile)
+    script.onerror = () => {
+      // Para que "Reintentar" lo vuelva a pedir.
+      cargando = undefined
+      script.remove()
+      falla(new Error('No cargó Turnstile'))
+    }
+    document.head.append(script)
+  })
+  return cargando
+}
+
+/**
+ * Comprueba que hay una persona y entrega la respuesta, que sirve una vez. Casi
+ * siempre es invisible; si Cloudflare duda, muestra una casilla en `lugar`.
+ */
+export async function comprobarPersona(lugar) {
+  let turnstile, widget
+  try {
+    turnstile = await cargarTurnstile()
+    return await new Promise((listo, falla) => {
+      widget = turnstile.render(lugar, {
+        sitekey: creador.turnstile,
+        language: 'es',
+        appearance: 'interaction-only',
+        callback: listo,
+        'error-callback': (codigo) => falla(new Error(`Turnstile: ${codigo}`)),
+        'timeout-callback': () => falla(new Error('Turnstile: sin respuesta')),
+      })
+    })
+  } catch (err) {
+    console.error(err)
+    throw new ErrorCreador(
+      'No pudimos comprobar que eres una persona. Inténtalo de nuevo o recarga la página.',
+      'turnstile',
+    )
+  } finally {
+    if (widget) turnstile.remove(widget)
+  }
+}
