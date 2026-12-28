@@ -29,7 +29,7 @@ function Fila({ nombre, children }) {
 }
 
 /** Todo lo que se anotó, para revisarlo antes de mandar la solicitud. */
-export function Resumen({ datos, alCorregir }) {
+export function Resumen({ datos, alCorregir, alSeguir }) {
   const tipo =
     datos.tipo === 'otro'
       ? datos.celebracion
@@ -92,7 +92,12 @@ export function Resumen({ datos, alCorregir }) {
         <Fila nombre="Te confirman al">{datos.telefono}</Fila>
       </dl>
       {alCorregir && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {alSeguir && (
+            <Button type="button" variant="pill" onClick={alSeguir}>
+              Está bien, continuar
+            </Button>
+          )}
           <Button
             type="button"
             variant="pill"
@@ -101,8 +106,8 @@ export function Resumen({ datos, alCorregir }) {
           >
             Corregir
           </Button>
-          <p className="text-sm text-on-surface-variant">
-            O dime en el chat qué cambio.
+          <p className="w-full text-sm text-on-surface-variant">
+            También puedes decirme en el chat qué cambio.
           </p>
         </div>
       )}

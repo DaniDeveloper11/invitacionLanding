@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import clsx from 'clsx'
 
 import { Button } from '@/components/Button'
@@ -10,7 +11,7 @@ const cajaClases =
   'mt-1 block w-full rounded-xl border-outline-variant bg-white px-3 py-2.5 text-base focus:border-violet focus:ring-violet aria-invalid:border-berry'
 
 /** Etiqueta, control y su error. `children` recibe lo que lleva el control. */
-function Campo({ id, etiqueta, ayuda, error, children }) {
+export function Campo({ id, etiqueta, ayuda, error, children }) {
   return (
     <div>
       <label htmlFor={id} className="text-sm">
@@ -62,17 +63,21 @@ export function Formulario({ datos = {}, guardando, alGuardar, alCancelar }) {
 
   useEffect(() => titulo.current.focus(), [])
 
-  // Lleva al primer dato por corregir.
-  useEffect(() => {
-    formulario.current.querySelector('[aria-invalid], [role=alert]')?.focus()
-  }, [errores])
+  /** Quita el aviso de un campo en cuanto se cambia. */
+  const corregido = (campo) =>
+    errores[campo] && setErrores({ ...errores, [campo]: undefined })
 
   const control = (campo) => ({
     value: valores[campo],
-    onChange: (e) => setValores({ ...valores, [campo]: e.target.value }),
+    onChange: (e) => {
+      setValores({ ...valores, [campo]: e.target.value })
+      corregido(campo)
+    },
   })
-  const cambiarLugar = (i, parte, valor) =>
+  function cambiarLugar(i, parte, valor) {
     setLugares(lugares.map((l, j) => (j === i ? { ...l, [parte]: valor } : l)))
+    corregido('lugares')
+  }
 
   async function guardar(evento) {
     evento.preventDefault()
@@ -82,7 +87,10 @@ export function Formulario({ datos = {}, guardando, alGuardar, alCancelar }) {
       celebracion: valores.tipo === 'otro' ? celebracion : null,
       lugares,
     })
-    if (malos) setErrores(malos)
+    if (!malos) return
+    // Ya pintados los avisos, lleva al primero.
+    flushSync(() => setErrores(malos))
+    formulario.current.querySelector('[aria-invalid], [role=alert]')?.focus()
   }
 
   return (

@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import { Button } from '@/components/Button'
 import { Formulario } from '@/components/CreadorFormulario'
 import { Resumen } from '@/components/CreadorResumen'
+import { Solicitud, SolicitudEnviada } from '@/components/CreadorSolicitud'
 import { Logo } from '@/components/Logo'
 import { PrismBar } from '@/components/SectionHeading'
 import { creador, inicio, opcionales } from '@/config/creador'
@@ -74,7 +75,9 @@ export function Creador() {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
-  const [formulario, setFormulario] = useState(false)
+  // Lo que se abre en lugar del chat: null | 'formulario' | 'solicitud'
+  const [panel, setPanel] = useState(null)
+  const [total, setTotal] = useState(null)
   const [pestana, setPestana] = useState('chat')
   const [novedad, setNovedad] = useState(false)
   useAltoVisible(pagina)
@@ -98,7 +101,8 @@ export function Creador() {
     setPendiente(null)
     setError(null)
     setNovedad(false)
-    setFormulario(false)
+    setPanel(null)
+    setTotal(null)
     setPestana('chat')
     setAviso(texto)
     setFase('chat')
@@ -161,7 +165,7 @@ export function Creador() {
     if (err.codigo === 'solicitado') {
       // Se mandó desde otra pestaña.
       setPendiente(null)
-      setFormulario(false)
+      setPanel(null)
       await abrir()
       return true
     }
@@ -203,7 +207,7 @@ export function Creador() {
         cuerpo: cambios,
       })
       recibir(guardado, anterior)
-      setFormulario(false)
+      setPanel(null)
       setPendiente(null)
       setError(null)
       setAviso(null)
@@ -227,6 +231,41 @@ export function Creador() {
     }
   }
 
+  /** Manda la solicitud al equipo. Devuelve los errores por campo, o null. */
+  async function solicitar(contacto) {
+    setEnviando(true)
+    try {
+      const turnstile = await comprobarPersona(casilla.current)
+      const enviada = await pedir(`/v1/borradores/${acceso.id}/solicitud`, {
+        metodo: 'POST',
+        token: acceso.token,
+        cuerpo: { ...contacto, turnstile },
+      })
+      // Lo que contestaría el Worker al volver a abrirla.
+      setBorrador({
+        ...borrador,
+        folio: enviada.folio,
+        solicitado: true,
+        puedeEditar: false,
+      })
+      setTotal(enviada.total)
+      setPanel(null)
+      return null
+    } catch (err) {
+      if (await atenderError(err)) return null
+      // Los datos cambiaron en otra pestaña: hay que volver a ver el resumen.
+      if (err.codigo === 'ocupado' || err.codigo === 'faltan_datos') {
+        setPanel(null)
+        await abrir()
+        setAviso('Tus datos cambiaron. Revísalos antes de enviar.')
+        return null
+      }
+      return err.errores ?? { general: err.message }
+    } finally {
+      setEnviando(false)
+    }
+  }
+
   function verPestana(cual) {
     setPestana(cual)
     if (cual === 'invitacion') setNovedad(false)
@@ -239,6 +278,7 @@ export function Creador() {
     >
       <Encabezado
         conInvitacion={Boolean(borrador)}
+        folio={borrador?.folio}
         alEmpezarDeNuevo={() => empezarDeNuevo()}
         ocupado={enviando}
       />
@@ -300,31 +340,40 @@ export function Creador() {
             </div>
           ) : (
             <>
-              {formulario && (
+              {panel === 'formulario' && (
                 <Formulario
                   datos={borrador?.datos}
                   guardando={enviando}
                   alGuardar={guardarFormulario}
-                  alCancelar={() => setFormulario(false)}
+                  alCancelar={() => setPanel(null)}
+                />
+              )}
+              {panel === 'solicitud' && (
+                <Solicitud
+                  enviando={enviando}
+                  alSolicitar={solicitar}
+                  alVolver={() => setPanel(null)}
                 />
               )}
               {/* Oculto y no desmontado: conserva lo que se estaba escribiendo. */}
               <div
                 className={clsx(
                   'min-h-0 flex-1 flex-col',
-                  formulario ? 'hidden' : 'flex',
+                  panel ? 'hidden' : 'flex',
                 )}
               >
                 <Chat
                   cargando={fase === 'cargando'}
-                  oculto={formulario}
+                  oculto={Boolean(panel)}
                   borrador={borrador}
                   pendiente={pendiente}
                   enviando={enviando}
                   error={error}
                   aviso={aviso}
                   alEnviar={enviar}
-                  alLlenar={() => setFormulario(true)}
+                  alLlenar={() => setPanel('formulario')}
+                  alSolicitar={() => setPanel('solicitud')}
+                  total={total}
                 />
               </div>
               {/* Aquí sale la casilla de Turnstile, si hace falta. */}
@@ -349,7 +398,7 @@ export function Creador() {
   )
 }
 
-function Encabezado({ conInvitacion, alEmpezarDeNuevo, ocupado }) {
+function Encabezado({ conInvitacion, folio, alEmpezarDeNuevo, ocupado }) {
   const [seguro, setSeguro] = useState(false)
   const enlace =
     'min-h-11 rounded-md px-2 text-sm text-on-surface-variant underline-offset-4 hover:text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet disabled:opacity-50'
@@ -381,7 +430,11 @@ function Encabezado({ conInvitacion, alEmpezarDeNuevo, ocupado }) {
         )}
         {conInvitacion && seguro && (
           <div className="flex items-center text-sm max-sm:w-full">
-            <span className="mr-auto pr-2">Ya no podrás editar ésta.</span>
+            <span className="mr-auto pr-2">
+              {folio
+                ? `Guarda tu folio: ${folio}`
+                : 'Ya no podrás editar ésta.'}
+            </span>
             <button
               type="button"
               disabled={ocupado}
@@ -446,6 +499,8 @@ function Chat({
   aviso,
   alEnviar,
   alLlenar,
+  alSolicitar,
+  total,
 }) {
   const [texto, setTexto] = useState('')
   const lista = useRef(null)
@@ -459,10 +514,11 @@ function Chat({
   // Siempre a la vista lo último.
   useEffect(() => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight })
-  }, [chat.length, pendiente, error, cargando, oculto])
+  }, [chat.length, pendiente, error, cargando, oculto, cerrado])
 
   // La caja crece con el texto, hasta cinco renglones.
   useEffect(() => {
+    if (!caja.current) return
     caja.current.style.height = 'auto'
     caja.current.style.height = `${Math.min(caja.current.scrollHeight + 2, 146)}px`
   }, [texto])
@@ -546,8 +602,11 @@ function Chat({
             <Resumen
               datos={borrador.datos}
               alCorregir={cerrado ? null : alLlenar}
+              // El equipo también corrige, pero ya no hay nada que enviar.
+              alSeguir={borrador.solicitado ? null : alSolicitar}
             />
           )}
+          {cerrado && <SolicitudEnviada folio={borrador.folio} total={total} />}
           {!cargando && !pendiente && !cerrado && (
             <div className="flex flex-wrap gap-2 empty:hidden">
               {opciones.map((o) => (
@@ -582,13 +641,7 @@ function Chat({
         </div>
       </div>
 
-      {cerrado ? (
-        <p className="flex-none border-t border-outline-variant/60 bg-surface-low p-4 text-center text-sm">
-          Ya enviaste tu solicitud. Tu folio es{' '}
-          <strong className="font-mono text-base">{borrador.folio}</strong>.
-          Nuestro equipo te escribe por WhatsApp; ahí puedes pedir cambios.
-        </p>
-      ) : (
+      {!cerrado && (
         <form
           onSubmit={mandar}
           className="mx-auto flex w-full max-w-2xl flex-none items-end gap-2 border-t border-outline-variant/60 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:max-w-none lg:px-1"
