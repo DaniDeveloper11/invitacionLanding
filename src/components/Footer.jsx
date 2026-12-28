@@ -16,23 +16,25 @@ export function Footer() {
           aria-label="Enlaces del pie de página"
           className="flex flex-wrap items-center gap-x-3.5 gap-y-2"
         >
-          {[...navegacion, ['Ejemplos', '/#ejemplos']].map(
-            ([label, href], index) => (
-              <Fragment key={href}>
-                {index > 0 && (
-                  <span aria-hidden="true" className="text-outline-variant">
-                    ·
-                  </span>
-                )}
-                <Link
-                  href={href}
-                  className="text-sm text-on-surface-variant transition-colors hover:text-violet"
-                >
-                  {label}
-                </Link>
-              </Fragment>
-            ),
-          )}
+          {[
+            ...navegacion,
+            ['Ejemplos', '/#ejemplos'],
+            ['Aviso de privacidad', '/privacidad'],
+          ].map(([label, href], index) => (
+            <Fragment key={href}>
+              {index > 0 && (
+                <span aria-hidden="true" className="text-outline-variant">
+                  ·
+                </span>
+              )}
+              <Link
+                href={href}
+                className="text-sm text-on-surface-variant transition-colors hover:text-violet"
+              >
+                {label}
+              </Link>
+            </Fragment>
+          ))}
         </nav>
 
         <div className="flex flex-col gap-1 md:items-end">

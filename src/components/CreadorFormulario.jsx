@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import clsx from 'clsx'
 
 import { Button } from '@/components/Button'
+import { AvisoCorto } from '@/components/CreadorPrivacidad'
 import { inicio } from '@/config/creador'
 
 const MAX_LUGARES = 3
@@ -114,6 +115,7 @@ export function Formulario({ datos = {}, guardando, alGuardar, alCancelar }) {
               Si algo no lo sabes todavía, déjalo vacío y sigue después.
             </p>
           </div>
+          <AvisoCorto />
 
           <Campo id="tipo" etiqueta="¿Qué van a celebrar?" error={errores.tipo}>
             {(c) => (

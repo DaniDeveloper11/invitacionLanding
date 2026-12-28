@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import { Button } from '@/components/Button'
 import { Ejemplos } from '@/components/CreadorEjemplos'
 import { Formulario } from '@/components/CreadorFormulario'
+import { AvisoCorto } from '@/components/CreadorPrivacidad'
 import { Resumen } from '@/components/CreadorResumen'
 import { Solicitud, SolicitudEnviada } from '@/components/CreadorSolicitud'
 import { Logo } from '@/components/Logo'
@@ -614,6 +615,7 @@ function Chat({
               cambios en su mismo enlace.
             </p>
           )}
+          {!cargando && !chat.length && <AvisoCorto />}
           <div role="log" aria-label="Conversación" className="contents">
             {cargando ? (
               <p className="text-sm text-on-surface-variant">

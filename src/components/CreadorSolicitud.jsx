@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 
 import { Button } from '@/components/Button'
 import { Campo } from '@/components/CreadorFormulario'
+import { AvisoCorto } from '@/components/CreadorPrivacidad'
 import { cotizar, invitacion, pesos, servicios } from '@/config/precios'
 
 // Los de precios.js hablan de usted; el creador, de tú.
@@ -154,6 +155,12 @@ export function Solicitud({ enviando, alSolicitar, alVolver }) {
               ))}
             </div>
           </fieldset>
+
+          <p className="text-sm text-on-surface-variant">
+            Si la invitación es de una persona menor de edad, la solicitud debe
+            hacerla su madre, su padre o su tutor, o alguien con su permiso.
+          </p>
+          <AvisoCorto />
         </div>
       </div>
 
