@@ -5,18 +5,20 @@ import Link from 'next/link'
 import clsx from 'clsx'
 
 import { Button } from '@/components/Button'
+import { Ejemplos } from '@/components/CreadorEjemplos'
 import { Formulario } from '@/components/CreadorFormulario'
 import { Resumen } from '@/components/CreadorResumen'
 import { Solicitud, SolicitudEnviada } from '@/components/CreadorSolicitud'
 import { Logo } from '@/components/Logo'
 import { PrismBar } from '@/components/SectionHeading'
-import { creador, inicio, opcionales } from '@/config/creador'
+import { creador, inicio, maxEjemplos, opcionales } from '@/config/creador'
 import {
   comprobarPersona,
   guardarAcceso,
   leerAcceso,
   olvidarAcceso,
   pedir,
+  prepararImagen,
 } from '@/lib/creador'
 
 /** Los datos que se ven en el preliminar, para saber si cambió. */
@@ -63,6 +65,8 @@ function useAltoVisible(ref) {
   }, [ref])
 }
 
+const NO_CABE = ['lleno', 'muy_grande', 'tipo_no_valido', 'imagen_ilegible']
+
 export function Creador() {
   const pagina = useRef(null)
   const casilla = useRef(null)
@@ -71,7 +75,7 @@ export function Creador() {
   const [borrador, setBorrador] = useState(null)
   // Cada cambio visible es una versión nueva del preliminar.
   const [vista, setVista] = useState({ version: 0, seccion: null })
-  const [pendiente, setPendiente] = useState(null) // { mensaje, cambios }
+  const [pendiente, setPendiente] = useState(null) // { mensaje, cambios } o { mensaje, imagenes }
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
@@ -191,6 +195,58 @@ export function Creador() {
       setPendiente(null)
     } catch (err) {
       if (!(await atenderError(err))) setError(err)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  /** Manda imágenes de ejemplo, una por una. */
+  async function enviarImagenes(imagenes) {
+    if (enviando || !imagenes.length) return
+    let faltan = imagenes
+    setError(null)
+    setAviso(null)
+    setEnviando(true)
+    try {
+      while (faltan.length) {
+        // Si se corta a la mitad, "Reintentar" sigue con las que faltan.
+        setPendiente({ mensaje: 'Imagen de ejemplo', imagenes: faltan })
+        const imagen = await prepararImagen(faltan[0])
+        const { quien, anterior } = await asegurar()
+        const nuevo = await pedir(`/v1/borradores/${quien.id}/ejemplos`, {
+          metodo: 'POST',
+          token: quien.token,
+          imagen,
+        })
+        recibir(nuevo, anterior)
+        faltan = faltan.slice(1)
+      }
+      setPendiente(null)
+    } catch (err) {
+      if (await atenderError(err)) return
+      if (NO_CABE.includes(err.codigo)) {
+        // Reintentar no la arregla: se explica y el chat sigue.
+        setPendiente(null)
+        setAviso(err.message)
+      } else {
+        setError(err)
+      }
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function quitarImagen(nombre) {
+    setEnviando(true)
+    setAviso(null)
+    try {
+      const nuevo = await pedir(
+        `/v1/borradores/${acceso.id}/ejemplos/${nombre}`,
+        { metodo: 'DELETE', token: acceso.token },
+      )
+      setBorrador(nuevo)
+    } catch (err) {
+      if (!(await atenderError(err))) setAviso(err.message)
     } finally {
       setEnviando(false)
     }
@@ -370,7 +426,10 @@ export function Creador() {
                   enviando={enviando}
                   error={error}
                   aviso={aviso}
+                  acceso={acceso}
                   alEnviar={enviar}
+                  alMandarImagenes={enviarImagenes}
+                  alQuitarImagen={quitarImagen}
                   alLlenar={() => setPanel('formulario')}
                   alSolicitar={() => setPanel('solicitud')}
                   total={total}
@@ -497,7 +556,10 @@ function Chat({
   enviando,
   error,
   aviso,
+  acceso,
   alEnviar,
+  alMandarImagenes,
+  alQuitarImagen,
   alLlenar,
   alSolicitar,
   total,
@@ -505,8 +567,10 @@ function Chat({
   const [texto, setTexto] = useState('')
   const lista = useRef(null)
   const caja = useRef(null)
+  const selector = useRef(null)
   const chat = borrador?.chat ?? []
   const cerrado = Boolean(borrador && !borrador.puedeEditar)
+  const ejemplos = borrador?.ejemplos ?? []
   const siguiente = borrador ? borrador.siguiente : inicio
   const opciones = siguiente?.opciones ?? []
   const sePuedeSaltar = siguiente?.campo && !siguiente.obligatoria
@@ -514,7 +578,7 @@ function Chat({
   // Siempre a la vista lo último.
   useEffect(() => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight })
-  }, [chat.length, pendiente, error, cargando, oculto, cerrado])
+  }, [chat.length, pendiente, error, aviso, cargando, oculto, cerrado])
 
   // La caja crece con el texto, hasta cinco renglones.
   useEffect(() => {
@@ -550,11 +614,6 @@ function Chat({
               cambios en su mismo enlace.
             </p>
           )}
-          {aviso && (
-            <p role="status" className="text-sm text-on-surface-variant">
-              {aviso}
-            </p>
-          )}
           <div role="log" aria-label="Conversación" className="contents">
             {cargando ? (
               <p className="text-sm text-on-surface-variant">
@@ -569,12 +628,17 @@ function Chat({
               </Burbuja>
             ))}
             {pendiente && <Burbuja de="cliente">{pendiente.mensaje}</Burbuja>}
-            {enviando && (
+            {enviando && pendiente && (
               <p className="self-start px-1 text-sm text-on-surface-variant motion-safe:animate-pulse">
-                Escribiendo…
+                {pendiente?.imagenes ? 'Mandando tu imagen…' : 'Escribiendo…'}
               </p>
             )}
           </div>
+          {aviso && (
+            <p role="status" className="text-sm text-on-surface-variant">
+              {aviso}
+            </p>
+          )}
           {error && pendiente && !enviando && (
             <div
               role="alert"
@@ -585,14 +649,16 @@ function Chat({
                 {!SIN_REINTENTO.includes(error.codigo) && (
                   <Opcion
                     onClick={() =>
-                      alEnviar(pendiente.mensaje, pendiente.cambios)
+                      pendiente.imagenes
+                        ? alMandarImagenes(pendiente.imagenes)
+                        : alEnviar(pendiente.mensaje, pendiente.cambios)
                     }
                   >
                     Reintentar
                   </Opcion>
                 )}
                 {/* Sin poder crear la invitación, el formulario tampoco sirve. */}
-                {error.codigo !== 'limite_ip' && (
+                {error.codigo !== 'limite_ip' && !pendiente.imagenes && (
                   <Opcion onClick={alLlenar}>Llenar el formulario</Opcion>
                 )}
               </div>
@@ -641,11 +707,61 @@ function Chat({
         </div>
       </div>
 
+      {ejemplos.length > 0 && (
+        <div className="mx-auto w-full max-w-2xl flex-none border-t border-outline-variant/60 px-4 pt-3 pb-2 lg:max-w-none lg:px-1">
+          <Ejemplos
+            acceso={acceso}
+            nombres={ejemplos}
+            ocupado={enviando}
+            alQuitar={cerrado ? null : alQuitarImagen}
+          />
+        </div>
+      )}
       {!cerrado && (
         <form
           onSubmit={mandar}
           className="mx-auto flex w-full max-w-2xl flex-none items-end gap-2 border-t border-outline-variant/60 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:max-w-none lg:px-1"
         >
+          {ejemplos.length < maxEjemplos && (
+            <>
+              <input
+                ref={selector}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={(e) => {
+                  const elegidas = [...e.target.files]
+                  // Vacío, para poder elegir la misma otra vez.
+                  e.target.value = ''
+                  alMandarImagenes(elegidas)
+                }}
+              />
+              <button
+                type="button"
+                aria-label="Mandar una imagen de ejemplo"
+                title="Mandar una imagen de ejemplo"
+                disabled={enviando || cargando || Boolean(pendiente)}
+                onClick={() => selector.current.click()}
+                className="grid size-12 flex-none place-content-center rounded-full border border-outline-variant bg-white text-violet transition-colors hover:bg-violet-container/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet disabled:opacity-40"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="size-5"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <circle cx="8.5" cy="9.5" r="1.5" />
+                  <path d="m4 18 5-5 3.5 3.5L16 13l4.5 4.5" />
+                </svg>
+              </button>
+            </>
+          )}
           <label htmlFor="mensaje" className="sr-only">
             Tu mensaje
           </label>

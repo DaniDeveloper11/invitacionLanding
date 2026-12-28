@@ -11,16 +11,20 @@ export class ErrorCreador extends Error {
   }
 }
 
-export async function pedir(ruta, { metodo = 'GET', token, cuerpo } = {}) {
+export async function pedir(
+  ruta,
+  { metodo = 'GET', token, cuerpo, imagen } = {},
+) {
   let r
   try {
     r = await fetch(creador.api + ruta, {
       method: metodo,
       headers: {
         ...(cuerpo && { 'Content-Type': 'application/json' }),
+        ...(imagen && { 'Content-Type': imagen.type }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: cuerpo && JSON.stringify(cuerpo),
+      body: imagen ?? (cuerpo && JSON.stringify(cuerpo)),
       // La IA puede tardar: hasta dos intentos de 10 s.
       signal: AbortSignal.timeout(40_000),
     })
@@ -41,6 +45,55 @@ export async function pedir(ruta, { metodo = 'GET', token, cuerpo } = {}) {
     )
   }
   return datos
+}
+
+export async function pedirImagen(ruta, token) {
+  const r = await fetch(creador.api + ruta, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!r.ok) throw new Error(`Imagen: ${r.status}`)
+  return r.blob()
+}
+
+const LADO_MAXIMO = 1600
+
+/**
+ * Reduce una imagen y la pasa a JPEG: pesa menos, sirve igual venga en el
+ * formato que venga, y pierde la ubicación y demás datos que guarda la cámara.
+ */
+export async function prepararImagen(archivo) {
+  let original
+  try {
+    original = await createImageBitmap(archivo)
+  } catch {
+    throw new ErrorCreador(
+      'No pudimos abrir esa imagen. Prueba con una captura de pantalla.',
+      'imagen_ilegible',
+    )
+  }
+  const escala = Math.min(
+    1,
+    LADO_MAXIMO / Math.max(original.width, original.height),
+  )
+  const lienzo = document.createElement('canvas')
+  lienzo.width = Math.max(1, Math.round(original.width * escala))
+  lienzo.height = Math.max(1, Math.round(original.height * escala))
+  const pincel = lienzo.getContext('2d')
+  // JPEG no tiene transparencia: sin esto saldría negra.
+  pincel.fillStyle = '#fff'
+  pincel.fillRect(0, 0, lienzo.width, lienzo.height)
+  pincel.drawImage(original, 0, 0, lienzo.width, lienzo.height)
+  original.close()
+  const jpeg = await new Promise((listo) =>
+    lienzo.toBlob(listo, 'image/jpeg', 0.85),
+  )
+  if (!jpeg) {
+    throw new ErrorCreador(
+      'No pudimos preparar esa imagen. Prueba con otra.',
+      'imagen_ilegible',
+    )
+  }
+  return jpeg
 }
 
 // ── La invitación de este dispositivo ───────────────────────────────────────

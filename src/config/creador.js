@@ -31,3 +31,6 @@ export const opcionales = [
   'colores',
   'telefono',
 ]
+
+// Imágenes de ejemplo que caben (MAX_EJEMPLOS en workers/creador/src/ejemplos.js).
+export const maxEjemplos = 3
