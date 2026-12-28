@@ -5,6 +5,8 @@ import Link from 'next/link'
 import clsx from 'clsx'
 
 import { Button } from '@/components/Button'
+import { Formulario } from '@/components/CreadorFormulario'
+import { Resumen } from '@/components/CreadorResumen'
 import { Logo } from '@/components/Logo'
 import { PrismBar } from '@/components/SectionHeading'
 import { creador, inicio, opcionales } from '@/config/creador'
@@ -72,6 +74,7 @@ export function Creador() {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const [formulario, setFormulario] = useState(false)
   const [pestana, setPestana] = useState('chat')
   const [novedad, setNovedad] = useState(false)
   useAltoVisible(pagina)
@@ -95,6 +98,7 @@ export function Creador() {
     setPendiente(null)
     setError(null)
     setNovedad(false)
+    setFormulario(false)
     setPestana('chat')
     setAviso(texto)
     setFase('chat')
@@ -114,7 +118,7 @@ export function Creador() {
           'La invitación que tenías ya no está disponible. Puedes empezar otra.',
         )
       } else {
-        setError(err.message)
+        setError(err)
         setFase('sin_abrir')
       }
     }
@@ -131,47 +135,93 @@ export function Creador() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** El acceso y los datos actuales. La invitación se crea al mandar algo, no al abrir la página. */
+  async function asegurar() {
+    if (acceso) return { quien: acceso, anterior: borrador }
+    const turnstile = await comprobarPersona(casilla.current)
+    const { token, ...nuevo } = await pedir('/v1/borradores', {
+      metodo: 'POST',
+      cuerpo: { turnstile },
+    })
+    const quien = { id: nuevo.id, token }
+    guardarAcceso(quien)
+    setAcceso(quien)
+    setBorrador(nuevo)
+    return { quien, anterior: nuevo }
+  }
+
+  /** Lo que cambia toda la página. Devuelve false si el error no era de ésos. */
+  async function atenderError(err) {
+    if (err.codigo === 'no_existe') {
+      empezarDeNuevo(
+        'Esta invitación ya no está disponible. Puedes empezar otra.',
+      )
+      return true
+    }
+    if (err.codigo === 'solicitado') {
+      // Se mandó desde otra pestaña.
+      setPendiente(null)
+      setFormulario(false)
+      await abrir()
+      return true
+    }
+    return false
+  }
+
+  const mandar = (quien, cuerpo) =>
+    pedir(`/v1/borradores/${quien.id}/mensajes`, {
+      metodo: 'POST',
+      token: quien.token,
+      cuerpo,
+    })
+
   async function enviar(mensaje, cambios) {
     if (enviando) return
     setPendiente({ mensaje, cambios })
     setError(null)
     setAviso(null)
     setEnviando(true)
-    let quien = acceso
-    let anterior = borrador
     try {
-      // La invitación se crea con el primer mensaje, no al abrir la página.
-      if (!quien) {
-        const turnstile = await comprobarPersona(casilla.current)
-        const { token, ...nuevo } = await pedir('/v1/borradores', {
-          metodo: 'POST',
-          cuerpo: { turnstile },
-        })
-        quien = { id: nuevo.id, token }
-        anterior = nuevo
-        guardarAcceso(quien)
-        setAcceso(quien)
-        setBorrador(nuevo)
-      }
-      const nuevo = await pedir(`/v1/borradores/${quien.id}/mensajes`, {
-        metodo: 'POST',
-        token: quien.token,
-        cuerpo: { mensaje, cambios },
-      })
-      recibir(nuevo, anterior)
+      const { quien, anterior } = await asegurar()
+      recibir(await mandar(quien, { mensaje, cambios }), anterior)
       setPendiente(null)
     } catch (err) {
-      if (err.codigo === 'no_existe') {
-        empezarDeNuevo(
-          'Esta invitación ya no está disponible. Puedes empezar otra.',
-        )
-      } else if (err.codigo === 'solicitado') {
-        // Se mandó desde otra pestaña.
-        setPendiente(null)
-        await abrir()
-      } else {
-        setError(err.message)
+      if (!(await atenderError(err))) setError(err)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  /** Guarda el formulario. Devuelve los errores por campo, o null. */
+  async function guardarFormulario(cambios) {
+    setEnviando(true)
+    try {
+      const { quien, anterior } = await asegurar()
+      const guardado = await pedir(`/v1/borradores/${quien.id}`, {
+        metodo: 'PATCH',
+        token: quien.token,
+        cuerpo: cambios,
+      })
+      recibir(guardado, anterior)
+      setFormulario(false)
+      setPendiente(null)
+      setError(null)
+      setAviso(null)
+      // Ya está guardado. Esto sólo hace que el chat siga con lo que falte; sin
+      // cambios que entender, no usa la IA.
+      const mensaje = 'Llené el formulario'
+      try {
+        recibir(await mandar(quien, { mensaje, cambios: {} }), guardado)
+      } catch (err) {
+        if (!(await atenderError(err))) {
+          setPendiente({ mensaje, cambios: {} })
+          setError(err)
+        }
       }
+      return null
+    } catch (err) {
+      if (await atenderError(err)) return null
+      return err.errores ?? { general: err.message }
     } finally {
       setEnviando(false)
     }
@@ -236,7 +286,7 @@ export function Creador() {
         >
           {fase === 'sin_abrir' ? (
             <div className="m-auto flex max-w-sm flex-col items-center gap-4 p-6 text-center">
-              <p>{error}</p>
+              <p>{error?.message}</p>
               <Button
                 variant="pill"
                 onClick={() => {
@@ -249,16 +299,40 @@ export function Creador() {
               </Button>
             </div>
           ) : (
-            <Chat
-              cargando={fase === 'cargando'}
-              borrador={borrador}
-              pendiente={pendiente}
-              enviando={enviando}
-              error={error}
-              aviso={aviso}
-              casilla={casilla}
-              alEnviar={enviar}
-            />
+            <>
+              {formulario && (
+                <Formulario
+                  datos={borrador?.datos}
+                  guardando={enviando}
+                  alGuardar={guardarFormulario}
+                  alCancelar={() => setFormulario(false)}
+                />
+              )}
+              {/* Oculto y no desmontado: conserva lo que se estaba escribiendo. */}
+              <div
+                className={clsx(
+                  'min-h-0 flex-1 flex-col',
+                  formulario ? 'hidden' : 'flex',
+                )}
+              >
+                <Chat
+                  cargando={fase === 'cargando'}
+                  oculto={formulario}
+                  borrador={borrador}
+                  pendiente={pendiente}
+                  enviando={enviando}
+                  error={error}
+                  aviso={aviso}
+                  alEnviar={enviar}
+                  alLlenar={() => setFormulario(true)}
+                />
+              </div>
+              {/* Aquí sale la casilla de Turnstile, si hace falta. */}
+              <div
+                ref={casilla}
+                className="flex flex-none justify-center empty:hidden"
+              />
+            </>
           )}
         </section>
         <section
@@ -359,15 +433,19 @@ function Opcion(props) {
   )
 }
 
+// Límites de uso: volver a mandarlo no sirve, sólo queda el formulario.
+const SIN_REINTENTO = ['limite_ia', 'limite_mensajes', 'limite_ip']
+
 function Chat({
   cargando,
+  oculto,
   borrador,
   pendiente,
   enviando,
   error,
   aviso,
-  casilla,
   alEnviar,
+  alLlenar,
 }) {
   const [texto, setTexto] = useState('')
   const lista = useRef(null)
@@ -381,7 +459,7 @@ function Chat({
   // Siempre a la vista lo último.
   useEffect(() => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight })
-  }, [chat.length, pendiente, error, cargando])
+  }, [chat.length, pendiente, error, cargando, oculto])
 
   // La caja crece con el texto, hasta cinco renglones.
   useEffect(() => {
@@ -441,20 +519,34 @@ function Chat({
               </p>
             )}
           </div>
-          {/* Aquí sale la casilla de Turnstile, si hace falta. */}
-          <div ref={casilla} className="empty:hidden" />
           {error && pendiente && !enviando && (
             <div
               role="alert"
               className="flex flex-col items-end gap-2 text-right text-sm text-berry"
             >
-              <p>{error}</p>
-              <Opcion
-                onClick={() => alEnviar(pendiente.mensaje, pendiente.cambios)}
-              >
-                Reintentar
-              </Opcion>
+              <p>{error.message}</p>
+              <div className="flex flex-wrap justify-end gap-2">
+                {!SIN_REINTENTO.includes(error.codigo) && (
+                  <Opcion
+                    onClick={() =>
+                      alEnviar(pendiente.mensaje, pendiente.cambios)
+                    }
+                  >
+                    Reintentar
+                  </Opcion>
+                )}
+                {/* Sin poder crear la invitación, el formulario tampoco sirve. */}
+                {error.codigo !== 'limite_ip' && (
+                  <Opcion onClick={alLlenar}>Llenar el formulario</Opcion>
+                )}
+              </div>
             </div>
+          )}
+          {borrador && !borrador.siguiente && !pendiente && (
+            <Resumen
+              datos={borrador.datos}
+              alCorregir={cerrado ? null : alLlenar}
+            />
           )}
           {!cargando && !pendiente && !cerrado && (
             <div className="flex flex-wrap gap-2 empty:hidden">
@@ -477,6 +569,15 @@ function Chat({
                 </>
               )}
             </div>
+          )}
+          {!cargando && !chat.length && !pendiente && (
+            <button
+              type="button"
+              onClick={alLlenar}
+              className="min-h-11 self-start rounded-md text-sm text-on-surface-variant underline underline-offset-4 hover:text-violet focus-visible:outline-2 focus-visible:outline-violet"
+            >
+              Prefiero llenar un formulario
+            </button>
           )}
         </div>
       </div>

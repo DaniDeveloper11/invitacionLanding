@@ -2,11 +2,12 @@
 // invitación y comprobar que quien empieza no es un bot.
 import { creador } from '@/config/creador'
 
-/** Error con un mensaje para el cliente y, si viene del Worker, su `codigo`. */
+/** Error con un mensaje para el cliente y, si vienen del Worker, `codigo` y `errores` por campo. */
 export class ErrorCreador extends Error {
-  constructor(mensaje, codigo) {
+  constructor(mensaje, codigo, errores) {
     super(mensaje)
     this.codigo = codigo
+    this.errores = errores
   }
 }
 
@@ -36,6 +37,7 @@ export async function pedir(ruta, { metodo = 'GET', token, cuerpo } = {}) {
         ? datos.error
         : 'Algo falló de nuestro lado. Inténtalo de nuevo en un momento.',
       datos?.codigo,
+      datos?.errores,
     )
   }
   return datos
@@ -111,31 +113,47 @@ function cargarTurnstile() {
   return cargando
 }
 
-/**
- * Comprueba que hay una persona y entrega la respuesta, que sirve una vez. Casi
- * siempre es invisible; si Cloudflare duda, muestra una casilla en `lugar`.
- */
-export async function comprobarPersona(lugar) {
-  let turnstile, widget
+// Normalmente tarda 2 s. A veces se queda colgado y él mismo lo avisa a los 40.
+const ESPERA_TURNSTILE = 12_000
+
+async function intentarTurnstile(lugar) {
+  const turnstile = await cargarTurnstile()
+  let widget, reloj
   try {
-    turnstile = await cargarTurnstile()
     return await new Promise((listo, falla) => {
+      reloj = setTimeout(
+        () => falla(new Error('Turnstile: tardó demasiado')),
+        ESPERA_TURNSTILE,
+      )
       widget = turnstile.render(lugar, {
         sitekey: creador.turnstile,
         language: 'es',
         appearance: 'interaction-only',
         callback: listo,
+        // Si le toca marcar la casilla, que lo haga con calma.
+        'before-interactive-callback': () => clearTimeout(reloj),
         'error-callback': (codigo) => falla(new Error(`Turnstile: ${codigo}`)),
         'timeout-callback': () => falla(new Error('Turnstile: sin respuesta')),
       })
     })
+  } finally {
+    clearTimeout(reloj)
+    if (widget) turnstile.remove(widget)
+  }
+}
+
+/**
+ * Comprueba que hay una persona y entrega la respuesta, que sirve una vez. Casi
+ * siempre es invisible; si Cloudflare duda, muestra una casilla en `lugar`.
+ */
+export async function comprobarPersona(lugar) {
+  try {
+    return await intentarTurnstile(lugar).catch(() => intentarTurnstile(lugar))
   } catch (err) {
     console.error(err)
     throw new ErrorCreador(
       'No pudimos comprobar que eres una persona. Inténtalo de nuevo o recarga la página.',
       'turnstile',
     )
-  } finally {
-    if (widget) turnstile.remove(widget)
   }
 }
