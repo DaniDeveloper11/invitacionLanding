@@ -19,6 +19,28 @@ import {
 /** Los datos que se ven en el preliminar, para saber si cambió. */
 const loVisible = ({ saltadas, ...datos } = {}) => JSON.stringify(datos)
 
+// Sección del preliminar donde se ve cada dato, en el orden de la página. Lo que
+// no está aquí (nombre, colores) se ve desde la portada.
+const SECCIONES = {
+  fecha: 'fecha',
+  hora: 'fecha',
+  mensaje: 'mensaje',
+  familia: 'familia',
+  lugares: 'lugares',
+  itinerario: 'itinerario',
+  vestimenta: 'vestimenta',
+  telefono: 'rsvp',
+}
+
+/** La primera sección que cambió, o null para quedarse en la portada. */
+function seccionCambiada(antes = {}, datos) {
+  const cambio = (campo) =>
+    datos[campo] !== undefined &&
+    JSON.stringify(antes[campo]) !== JSON.stringify(datos[campo])
+  if (['nombre', 'colores'].some(cambio)) return null
+  return SECCIONES[Object.keys(SECCIONES).find(cambio)] ?? null
+}
+
 /**
  * En iOS el teclado tapa la página en vez de encogerla: se le da a `ref` el alto
  * que de verdad se ve, para que la caja de texto quede arriba del teclado.
@@ -44,7 +66,8 @@ export function Creador() {
   const [fase, setFase] = useState('cargando') // cargando | chat | sin_abrir
   const [acceso, setAcceso] = useState(null)
   const [borrador, setBorrador] = useState(null)
-  const [version, setVersion] = useState(0)
+  // Cada cambio visible es una versión nueva del preliminar.
+  const [vista, setVista] = useState({ version: 0, seccion: null })
   const [pendiente, setPendiente] = useState(null) // { mensaje, cambios }
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
@@ -56,7 +79,10 @@ export function Creador() {
   function recibir(nuevo, anterior) {
     setBorrador(nuevo)
     if (loVisible(nuevo.datos) !== loVisible(anterior?.datos)) {
-      setVersion((v) => v + 1)
+      setVista(({ version }) => ({
+        version: version + 1,
+        seccion: anterior && seccionCambiada(anterior.datos, nuevo.datos),
+      }))
       if (anterior && nuevo.preliminar) setNovedad(true)
     }
   }
@@ -65,7 +91,7 @@ export function Creador() {
     olvidarAcceso()
     setAcceso(null)
     setBorrador(null)
-    setVersion(0)
+    setVista({ version: 0, seccion: null })
     setPendiente(null)
     setError(null)
     setNovedad(false)
@@ -242,7 +268,7 @@ export function Creador() {
             pestana !== 'invitacion' && 'invisible',
           )}
         >
-          <Preliminar borrador={borrador} version={version} />
+          <Preliminar borrador={borrador} vista={vista} />
         </section>
       </main>
     </div>
@@ -515,8 +541,9 @@ function Chat({
   )
 }
 
-function Preliminar({ borrador, version }) {
-  const [visible, setVisible] = useState(0)
+function Preliminar({ borrador, vista }) {
+  const { version } = vista
+  const [visible, setVisible] = useState(vista)
   const [copiado, setCopiado] = useState(false)
   const ruta = borrador?.preliminar
   const enlace = ruta && creador.api + ruta
@@ -541,17 +568,22 @@ function Preliminar({ borrador, version }) {
         {ruta ? (
           // La nueva carga detrás de la anterior y la sustituye ya lista, para
           // que no parpadee con cada cambio.
-          [...new Set([visible, version])]
-            .filter((v) => v > 0 && v <= version)
+          [visible, vista]
+            .filter(
+              (v, i) =>
+                v.version > 0 &&
+                v.version <= version &&
+                (i === 1 || v.version !== version),
+            )
             .map((v) => (
               <iframe
-                key={`${ruta}:${v}`}
-                src={`${enlace}?v=${v}`}
+                key={`${ruta}:${v.version}`}
+                src={`${enlace}?v=${v.version}${v.seccion ? `&ver=${v.seccion}` : ''}`}
                 title="Vista previa de tu invitación"
                 onLoad={() => setVisible(v)}
                 className={clsx(
                   'absolute inset-0 size-full transition-opacity duration-300',
-                  v !== visible && 'opacity-0',
+                  v.version !== visible.version && 'opacity-0',
                 )}
               />
             ))
