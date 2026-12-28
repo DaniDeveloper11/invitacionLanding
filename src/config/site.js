@@ -19,7 +19,7 @@ export const site = {
   // Dominio definitivo. Debe ser absoluto y con https: WhatsApp y Facebook no
   // leen rutas relativas al generar la vista previa. En Cloudflare Pages se
   // define la variable de entorno NEXT_PUBLIC_SITE_URL con el dominio real.
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://sombradecolores.com',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://evento.casa',
   // Lo que se ve al pegar el enlace en un chat.
   compartir: {
     titulo: 'Invitaciones digitales desde $399 para bodas y XV',
