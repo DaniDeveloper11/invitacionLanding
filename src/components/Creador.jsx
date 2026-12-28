@@ -520,17 +520,23 @@ function Encabezado({ conInvitacion, folio, alEmpezarDeNuevo, ocupado }) {
   )
 }
 
-function Burbuja({ de, children }) {
+/** A la derecha, lo de quien está viendo; el equipo se identifica ante el cliente. */
+function Burbuja({ de, soyEquipo = false, children }) {
+  const mia = de === (soyEquipo ? 'equipo' : 'cliente')
+  const autor = { cliente: 'Cliente', equipo: 'Nuestro equipo' }[de]
   return (
     <p
       className={clsx(
         'max-w-[85%] rounded-2xl px-4 py-2.5 text-base break-words whitespace-pre-line',
-        de === 'cliente'
+        mia
           ? 'self-end rounded-br-sm bg-primary text-white'
           : 'self-start rounded-bl-sm border border-outline-variant/60 bg-white',
       )}
     >
-      <span className="sr-only">{de === 'cliente' ? 'Tú: ' : ''}</span>
+      {mia && <span className="sr-only">Tú: </span>}
+      {!mia && autor && (
+        <span className="block text-xs text-on-surface-variant">{autor}</span>
+      )}
       {children}
     </p>
   )
@@ -571,6 +577,8 @@ function Chat({
   const selector = useRef(null)
   const chat = borrador?.chat ?? []
   const cerrado = Boolean(borrador && !borrador.puedeEditar)
+  // Ya solicitada, sólo el equipo la puede cambiar.
+  const soyEquipo = Boolean(borrador?.solicitado && borrador.puedeEditar)
   const ejemplos = borrador?.ejemplos ?? []
   const siguiente = borrador ? borrador.siguiente : inicio
   const opciones = siguiente?.opciones ?? []
@@ -609,7 +617,7 @@ function Chat({
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-end gap-3 p-4 lg:max-w-none lg:px-1 lg:py-6">
-          {borrador?.solicitado && borrador.puedeEditar && (
+          {soyEquipo && (
             <p className="rounded-xl bg-prism-amber-container px-4 py-3 text-sm text-on-prism-amber-container">
               Edición del equipo · solicitud {borrador.folio}. El cliente ve los
               cambios en su mismo enlace.
@@ -625,7 +633,7 @@ function Chat({
               <Burbuja de="sistema">{inicio.texto}</Burbuja>
             )}
             {chat.map((m, i) => (
-              <Burbuja key={i} de={m.de}>
+              <Burbuja key={i} de={m.de} soyEquipo={soyEquipo}>
                 {m.texto}
               </Burbuja>
             ))}
